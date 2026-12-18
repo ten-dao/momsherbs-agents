@@ -1,0 +1,87 @@
+/* Motion tokens. */
+:root {
+  --ease-arrive: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-shift: cubic-bezier(0.85, 0, 0.15, 1);
+  --ease-hover: cubic-bezier(0.35, 0, 0, 1);
+
+  --dur-instant: 120ms;
+  --dur-micro: 200ms;
+  --dur-ui: 400ms;
+  --dur-reveal: 800ms;
+  --dur-headline: 1100ms;
+  --dur-scene: 1800ms;
+
+  --stagger: 60ms;
+  --stagger-word: 70ms;
+
+  --arrive-distance: 32px;
+  --headline-blur: 14px;
+  --headline-rise: 0.18em;
+
+  --pace: 1; /* ambient animation speed multiplier, read by JS */
+}
+
+@media (max-width: 760px) {
+  :root { --arrive-distance: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --pace: 0.4;
+    --dur-reveal: 200ms;
+    --dur-headline: 200ms;
+    --arrive-distance: 0px;
+    --headline-blur: 0px;
+    --headline-rise: 0em;
+    --stagger: 0ms;
+    --stagger-word: 0ms;
+  }
+}
+
+/* Motion switched off for the case-study pages in content/motion.json: the same values as reduced motion. */
+[data-motion="off"] {
+  --pace: 0.4;
+  --dur-reveal: 200ms;
+  --dur-headline: 200ms;
+  --arrive-distance: 0px;
+  --headline-blur: 0px;
+  --headline-rise: 0em;
+  --stagger: 0ms;
+  --stagger-word: 0ms;
+}
+
+/* Hidden start states apply only under .js (set by an inline script), so pages are readable without JS. */
+
+/* Pattern 1: Arrive */
+.js [data-arrive] {
+  opacity: 0;
+  transform: translateY(var(--arrive-distance));
+  transition: opacity var(--dur-reveal) var(--ease-arrive), transform var(--dur-reveal) var(--ease-arrive);
+  transition-delay: calc(var(--i, 0) * var(--stagger));
+}
+.js [data-arrive].is-in { opacity: 1; transform: none; }
+
+/* Pattern 2: Headline (one span per word, --i = word index) */
+.js [data-headline] .w {
+  display: inline-block;
+  opacity: 0;
+  filter: blur(var(--headline-blur));
+  transform: translateY(var(--headline-rise));
+  transition: opacity var(--dur-headline) var(--ease-arrive), filter var(--dur-headline) var(--ease-arrive), transform var(--dur-headline) var(--ease-arrive);
+  transition-delay: calc(var(--i, 0) * var(--stagger-word));
+}
+.js [data-headline].is-in .w { opacity: 1; filter: none; transform: none; }
+
+/* Pattern 3: Shift, hover roll (the label is repeated twice inside .roll) */
+.roll { display: inline-grid; overflow: hidden; height: 1.2em; line-height: 1.2; vertical-align: bottom; }
+.roll > span { transition: transform var(--dur-ui) var(--ease-hover); white-space: nowrap; }
+a:hover .roll > span, button:hover .roll > span,
+a:focus-visible .roll > span, button:focus-visible .roll > span { transform: translateY(-100%); }
+
+/* Pattern 4: Assemble. JS writes --p (0-1) on the pinned section; items set --in/--out */
+[data-assemble] { position: sticky; top: 0; height: 100svh; }
+.js [data-assemble] [data-step] {
+  --a: clamp(0, (var(--p, 0) - var(--in, 0)) / 0.08, 1);
+  --b: clamp(0, (var(--out, 2) - var(--p, 0)) / 0.08, 1);
+  opacity: min(var(--a), var(--b));
+}

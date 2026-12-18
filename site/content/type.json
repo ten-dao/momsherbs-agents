@@ -1,0 +1,21 @@
+{
+  "fonts": {
+    "display": "gilda-display",
+    "interface": "archivo",
+    "handwritten": "annie-use-your-telescope",
+    "logoScript": "story-script"
+  },
+  "weights": {
+    "display": 400,
+    "interface": 400,
+    "interfaceStrong": 500
+  },
+  "lineHeights": {
+    "stageHeadings": 0.9,
+    "projectTitles": 0.92,
+    "paragraph": 1.08,
+    "secondLine": 1.15,
+    "metricNumbers": 1,
+    "bodyText": 1.5
+  }
+}

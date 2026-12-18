@@ -1,0 +1,23 @@
+{
+  "about": "Accessibility issues already on the live site on 17 Dec 2026. The check fails on any issue not listed here, or if a listed one gets worse (more elements). Remove an entry once it is fixed.",
+  "known": [
+    {
+      "page": "/index.html",
+      "rule": "color-contrast",
+      "max": 29,
+      "reason": "02 paragraph: words are dimmed until they light up as you scroll; lit words pass."
+    },
+    {
+      "page": "/index.html",
+      "rule": "target-size",
+      "max": 5,
+      "reason": "Stage menu buttons are 12px tall; WCAG 2.2 asks for 24px. To fix."
+    },
+    {
+      "page": "/index.html",
+      "rule": "aria-hidden-focus",
+      "max": 5,
+      "reason": "Reel cards hidden with aria-hidden still contain links that keyboard focus can reach. To fix."
+    }
+  ]
+}

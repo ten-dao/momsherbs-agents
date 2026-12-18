@@ -1,0 +1,12 @@
+// Cloudflare Worker serving the static site (static assets only, no Worker script).
+// The deploy workflow assembles the public files into ./_site first.
+{
+  "$schema": "https://unpkg.com/wrangler@4/config-schema.json",
+  "name": "momsherbs-agents",
+  "compatibility_date": "2026-12-16",
+  "assets": {
+    "directory": "./_site",
+    "html_handling": "auto-trailing-slash",
+  },
+  "preview_urls": true, // per-PR Preview URLs on workers.dev
+}

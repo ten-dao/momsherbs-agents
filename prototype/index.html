@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MomsHerbs agents</title>
+<meta name="description" content="">
+<link href="../fonts/fonts.css" rel="stylesheet">
+<style>
+:root{--text:#fff;--accent:#fff;--ease:cubic-bezier(.215,.61,.355,1)}
+*{box-sizing:border-box}
+html{background:#1d1b3a}
+body{margin:0;font-family:var(--font-ui);font-weight:var(--fw-ui);color:var(--text);background:transparent;-webkit-font-smoothing:antialiased}
+#world,#front{position:fixed;inset:0;width:100vw;height:100vh;display:block;z-index:0;pointer-events:none}
+#perf{position:fixed;left:8px;top:48px;z-index:9;font:11px ui-monospace,Menlo,monospace;background:rgba(0,0,0,.6);color:#fff;padding:6px 8px;border-radius:6px;white-space:pre}
+main{position:relative;z-index:1}
+.pin{position:relative}
+.sticky{position:sticky;top:0;height:100vh;overflow:hidden}
+.pad{padding:clamp(20px,4vw,56px);padding-right:clamp(90px,12vw,180px)}
+/* headline blur-rise (blur 14px, 0.18em lower, transparent; easeOutCubic) */
+.rise{opacity:0;filter:blur(var(--m-blur));transform:translateY(.18em);transition:opacity var(--m-appear) var(--ease),filter var(--m-appear) var(--ease),transform var(--m-appear) var(--ease)}
+.rise.in{opacity:1;filter:blur(0);transform:none}
+.d1{transition-delay:var(--m-gap)}.d2{transition-delay:calc(var(--m-gap) * 2)}
+.h-xl{font:var(--fw-display) var(--fs-stageHeadings)/var(--lh-stageHeadings) var(--font-display);margin:0;letter-spacing:-.01em}
+.h-l{font:var(--fw-display) var(--fs-projectTitles)/var(--lh-projectTitles) var(--font-display);margin:0}
+.lede{font-size:var(--fs-bodyText);line-height:var(--lh-bodyText);max-width:38ch;opacity:.88;margin:18px 0 0}
+.hand{font:400 var(--fs-handwrittenLinks) var(--font-hand);color:var(--accent);text-decoration:none}
+/* HUD */
+.hud{position:fixed;z-index:5;pointer-events:none;inset:0}
+.hud>*{pointer-events:auto;position:absolute}
+.mark{left:clamp(16px,3vw,40px);top:clamp(14px,2.4vw,28px);font:var(--fw-strong) var(--ls-logo) var(--font-ui);letter-spacing:-.01em}
+.mark i{font:400 var(--ls-logoSecondPart) var(--font-script);font-style:normal;margin-left:2px}
+.sound{right:clamp(16px,3vw,40px);top:clamp(12px,2.2vw,26px);font:var(--fw-ui) var(--ls-soundButton) var(--font-ui);letter-spacing:.04em;color:var(--text);background:rgba(255,255,255,.08);border:1px solid color-mix(in srgb,var(--text) 35%,transparent);border-radius:99px;padding:8px 14px;cursor:pointer}
+.menu{right:clamp(16px,3vw,40px);top:50%;transform:translateY(-50%);display:grid;gap:8px;text-align:right}
+.menu button{all:unset;cursor:pointer;font:var(--fw-ui) var(--ls-stageMenu) var(--font-ui);letter-spacing:.08em;opacity:.42;transition:opacity .4s}
+.menu button:hover,.menu button:focus-visible{opacity:.8;outline:none}
+.menu button.on{opacity:1}
+.menu button .n{display:inline-block;width:2.2em}
+.menu button.seen:not(.on) .n::after{content:'·';margin-left:2px}
+.progress{right:clamp(16px,3vw,40px);bottom:clamp(14px,2.4vw,28px);font:var(--fw-ui) var(--ls-progress) var(--font-ui);letter-spacing:.08em;opacity:.75}
+.profileBtn{all:unset;pointer-events:auto;cursor:pointer;font:var(--fw-ui) var(--ls-journeyButton) var(--font-ui);letter-spacing:.08em;opacity:.75;position:absolute;left:clamp(16px,3vw,40px);bottom:clamp(14px,2.4vw,28px)}
+.profile{left:clamp(16px,3vw,40px);bottom:56px;width:min(340px,80vw);max-height:50vh;overflow:auto;background:rgb(var(--jp-bg) / .82);backdrop-filter:blur(10px);color:var(--jp-text);border-radius:12px;padding:14px 16px;font-size:var(--ls-journeyPanel);display:none}
+.profile.open{display:block}
+.profile h3{margin:0 0 6px;font:var(--fw-strong) calc(var(--ls-journeyPanel) * 13 / 12) var(--font-ui)}
+.profile ol{list-style:none;margin:8px 0;padding:0;display:grid;gap:5px;font-family:ui-monospace,Menlo,monospace;font-size:calc(var(--ls-journeyPanel) * 11.5 / 12)}
+.profile small{opacity:.6;display:block}
+.profile button{font:var(--fw-ui) calc(var(--ls-journeyPanel) * 11 / 12) var(--font-ui);background:none;border:1px solid color-mix(in srgb,var(--jp-text) 30%,transparent);color:var(--jp-text);border-radius:6px;padding:4px 8px;cursor:pointer}
+/* stage 01 */
+.readouts{position:absolute;right:clamp(90px,12vw,180px);bottom:clamp(20px,4vw,56px);font:400 var(--ls-readouts)/1.7 ui-monospace,Menlo,monospace;letter-spacing:.04em;text-align:right;opacity:.75}
+.s01 .copy{position:absolute;left:0;bottom:0;top:0;display:flex;flex-direction:column;justify-content:center}
+.line2{opacity:calc(var(--l2,0));transform:translateY(calc((1 - var(--l2,0)) * .3em));filter:blur(calc((1 - var(--l2,0)) * 14px))}
+.hint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);font:var(--fw-ui) var(--ls-scrollHint) var(--font-ui);letter-spacing:.1em;opacity:calc(.7 - var(--p,0) * 2)}
+/* stage 02 words */
+.words{max-width:22ch;font:var(--fw-display) var(--fs-paragraph)/var(--lh-paragraph) var(--font-display);margin:0}
+.words span{opacity:.16;transition:opacity var(--m-word) linear}
+.s02a .sticky{display:flex;align-items:center}
+.eyebrow{font:var(--fw-ui) var(--ls-eyebrows) var(--font-ui);letter-spacing:.1em;opacity:.7;margin-bottom:18px}
+/* reel */
+.reel .sticky{display:flex;align-items:center}
+.counter{position:absolute;left:clamp(20px,4vw,56px);top:clamp(70px,9vw,110px);font:var(--fw-ui) var(--ls-reelCounter) var(--font-ui);letter-spacing:.1em;opacity:.75}
+.card{position:absolute;left:clamp(20px,4vw,56px);right:clamp(90px,12vw,180px);top:50%;transform:translateY(-40%);opacity:0;filter:blur(var(--m-blur));transition:opacity var(--m-card) var(--ease),filter var(--m-card) var(--ease),transform var(--m-card) var(--ease);pointer-events:none}
+.card.on{opacity:1;filter:blur(0);transform:translateY(-50%);pointer-events:auto}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.chips span{font:var(--fw-ui) var(--ls-chips) var(--font-ui);letter-spacing:.08em;border:1px solid color-mix(in srgb,var(--text) 40%,transparent);border-radius:99px;padding:5px 10px}
+.metrics{display:flex;gap:clamp(18px,4vw,48px);margin:22px 0 18px;flex-wrap:wrap}
+.metrics b{display:block;font:var(--fw-display) var(--fs-metricNumbers)/var(--lh-metricNumbers) var(--font-display)}
+.metrics small{font-size:var(--ls-metricLabels);letter-spacing:.06em;opacity:.7}
+.reel .hand{text-decoration:none;cursor:pointer}
+/* later stages (not in this prototype yet) */
+.stub{min-height:130vh;display:flex;align-items:center}
+.note{display:inline-block;margin-top:22px;font:var(--fw-ui) 11px var(--font-ui);letter-spacing:.08em;opacity:.6;border-top:1px solid color-mix(in srgb,var(--text) 30%,transparent);padding-top:10px}
+.s05 .h-xl{font-size:var(--fs-comeBackHeading)}
+#s01 h1.h-xl{font-size:var(--fs-openingHeadline)} /* one size down, the project-title size, so a longer headline stays clear of your node */
+@media (max-width:700px){
+ .menu{top:auto;bottom:52px;transform:none}
+ .menu button .t{display:none}
+ .pad{padding-right:56px}
+ .readouts{right:auto;left:20px;top:64px;bottom:auto;text-align:left}
+ .card{right:56px}
+}
+</style>
+<style id="site-style">/* Generated from site/content/style.json by `npm run build`. Edit sizes and colours there (or in Pages CMS), not here. */
+:root{--fs-openingHeadline:clamp(44px,7vw,104px);--fs-secondLine:clamp(22px,2.6vw,36px);--fs-stageHeadings:clamp(56px,11vw,168px);--fs-comeBackHeading:clamp(64px,13vw,200px);--fs-paragraph:clamp(30px,4.4vw,64px);--fs-projectTitles:clamp(44px,7vw,104px);--fs-metricNumbers:clamp(30px,3.6vw,52px);--fs-bodyText:clamp(15px,1.4vw,19px);--fs-handwrittenLinks:clamp(22px,2.2vw,30px);--ls-logo:18px;--ls-logoSecondPart:20px;--ls-soundButton:12px;--ls-stageMenu:11px;--ls-progress:11px;--ls-journeyButton:11px;--ls-readouts:11px;--ls-scrollHint:11px;--ls-eyebrows:12px;--ls-reelCounter:12px;--ls-chips:11px;--ls-metricLabels:11px;--ls-networkLabels:11px;--ls-journeyPanel:12px;--jp-bg:15 14 34;--jp-text:#ffffff;--m-appear:1.1s;--m-gap:0.12s;--m-word:0.25s;--m-card:0.7s;--m-blur:14px;--ease:cubic-bezier(.215,.61,.355,1);--font-display:'Gilda Display',serif;--font-ui:Archivo,system-ui,sans-serif;--font-hand:'Annie Use Your Telescope',cursive;--font-script:'Story Script',cursive;--fw-display:400;--fw-ui:400;--fw-strong:500;--lh-stageHeadings:0.9;--lh-projectTitles:0.92;--lh-paragraph:1.08;--lh-secondLine:1.15;--lh-metricNumbers:1;--lh-bodyText:1.5}
+</style>
+</head>
+<body>
+<canvas id="world" aria-hidden="true"></canvas>
+<canvas id="front" aria-hidden="true"></canvas>
+<div id="perf" hidden></div>
+
+<div class="hud">
+  <div class="mark"><!--c:brand.first-->MomsHerbs<!--/c--><i><!--c:brand.second-->agents<!--/c--></i></div>
+  <button class="sound" id="sound" aria-pressed="false"><!--c:interface.soundOff-->Sound off · tap to turn on<!--/c--></button>
+  <nav class="menu" id="menu" aria-label="Stages">
+    <button data-go="s01"><span class="n">01</span><span class="t"><!--c:stages.0.name-->ARRIVAL<!--/c--></span></button>
+    <button data-go="s02a"><span class="n">02</span><span class="t"><!--c:stages.1.name-->FIRST STEPS<!--/c--></span></button>
+    <button data-go="s03"><span class="n">03</span><span class="t"><!--c:stages.2.name-->HABIT<!--/c--></span></button>
+    <button data-go="s04"><span class="n">04</span><span class="t"><!--c:stages.3.name-->STAYING<!--/c--></span></button>
+    <button data-go="s05"><span class="n">05</span><span class="t"><!--c:stages.4.name-->COME BACK<!--/c--></span></button>
+  </nav>
+  <div class="progress" id="progress" aria-live="polite">STAGE 1 OF 5 · 1/5 VISITED</div>
+  <button class="profileBtn" id="profileBtn" aria-expanded="false"><!--c:interface.journeyButton-->YOUR JOURNEY ↑<!--/c--></button>
+  <div class="profile" id="profile" role="region" aria-label="Your journey">
+    <h3><!--c:interface.journeyTitle-->Your journey so far<!--/c--></h3>
+    <small><!--c:interface.journeyNote-->Built in this browser from what you do here. Never sent anywhere.<!--/c--></small>
+    <ol id="events"></ol>
+    <button id="clear"><!--c:interface.journeyClear-->Clear and start over<!--/c--></button>
+  </div>
+</div>
+
+<main>
+  <!-- 01 Arrival: pinned 2.4 screens -->
+  <section class="pin s01" id="s01" data-stage="0" data-scene="0" style="height:491.9vh">
+    <div class="sticky pad">
+      <div class="copy pad">
+        <div id="l1"><h1 class="h-xl"><span class="rise" style="display:inline-block"><!--c:opening.headline-->Digital Marketing<br>Technologist<!--/c--></span></h1>
+        <p class="lede rise d1"><!--c:opening.intro-->Expanding your value across the web.<!--/c--></p></div>
+        <p class="lede line2" style="font:var(--fw-display) var(--fs-secondLine)/var(--lh-secondLine) var(--font-display);max-width:24ch"><!--c:opening.secondLine-->Scroll to learn more..<!--/c--></p>
+      </div>
+      <div class="readouts" id="readouts"></div>
+      <div class="hint"><!--c:interface.scrollHint-->SCROLL<!--/c--></div>
+    </div>
+  </section>
+
+  <!-- 02a First steps: words light up, 1.1 screens -->
+  <section class="pin s02a" id="s02a" data-stage="1" data-scene="1" style="height:110vh">
+    <div class="sticky pad">
+      <div>
+        <div class="eyebrow">02 · <!--c:stages.1.name-->FIRST STEPS<!--/c--></div>
+        <p class="words" id="words"><!--c:firstSteps.words-->Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.<!--/c--></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02b First steps: reel, 6 screens -->
+  <section class="pin reel" id="s02b" data-stage="1" data-scene="1" style="height:600vh">
+    <div class="sticky">
+      <div class="counter" id="counter"><!--c:reel.counter-->SELECTED WORK · 01 / 05<!--/c--></div>
+      <div id="cards"></div>
+    </div>
+  </section>
+
+  <section class="stub" id="s03" data-stage="2" data-scene="2"><div class="pad"><div class="eyebrow">03 · <!--c:stages.2.name-->HABIT<!--/c--></div><h2 class="h-l rise"><!--c:habit.heading-->Consectetur.<!--/c--></h2><p class="lede rise d1"><!--c:habit.text-->Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore.<!--/c--></p><span class="note">STAGE 03 SCENE ONLY · ITS PINNED LIST (2.8 SCREENS) IS NOT IN THIS PROTOTYPE YET</span></div></section>
+  <section class="stub" id="s04" data-stage="3" data-scene="3"><div class="pad"><div class="eyebrow">04 · <!--c:stages.3.name-->STAYING<!--/c--></div><h2 class="h-l rise"><!--c:staying.heading-->Sed do eiusmod.<!--/c--></h2><p class="lede rise d1"><!--c:staying.text-->Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia.<!--/c--></p><span class="note">STAGE 04 SCENE ONLY · ITS STACKING CARDS (3 SCREENS) ARE NOT IN THIS PROTOTYPE YET</span></div></section>
+  <section class="stub s05" id="s05" data-stage="4" data-scene="4"><div class="pad"><div class="eyebrow">05 · <!--c:stages.4.name-->COME BACK<!--/c--></div><h2 class="h-xl rise"><!--c:comeBack.heading-->Tempor.<!--/c--></h2><p class="lede rise d1"><!--c:comeBack.text-->Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit.<!--/c--></p><p style="margin-top:22px"><!--c:comeBack.contact--><a class="hand" id="contact" href="#" role="button">Get in touch</a><!--/c--></p></div></section>
+</main>
+
+<script id="site-content">/* Generated from site/content/*.json by `npm run build`. Edit the content there (or in Pages CMS), not here. */
+window.SITE={"stages":[{"name":"ARRIVAL","background":"#3f409e","text":"#ffffff","accent":"#ffffff","shaderA":"#2f2f80","shaderB":"#1d1b3a"},{"name":"FIRST STEPS","background":"#4a52b5","text":"#ffffff","accent":"#f5cbd4","shaderA":"#a5445c","shaderB":"#3962a4"},{"name":"HABIT","background":"#f8e2e5","text":"#23214f","accent":"#5849b4","shaderA":"#f5cbd4","shaderB":"#9e4d97"},{"name":"STAYING","background":"#123a33","text":"#f7f3ea","accent":"#e5d7a2","shaderA":"#245048","shaderB":"#000000"},{"name":"COME BACK","background":"#935bbe","text":"#ffffff","accent":"#1d1b3a","shaderA":"#eb828d","shaderB":"#3f409e"}],"networkLabels":["Google Search","Google Ads","Meta Ads","TikTok","LinkedIn","X","YouTube","Podcast","QR code","Affiliate · ShareASale","Email","SMS · Attentive","SMS · Postscript","Push","In-app","Direct","Shopify","Recharge","Rebuy","Consentmo","Weglot","Marketo","Salesforce","Braze","GA4","Meta pixel","TikTok pixel"],"interface":{"soundOff":"Sound off · tap to turn on","soundOn":"Sound on · tap to turn off","scrollHint":"SCROLL","selectedWork":"SELECTED WORK","openCaseStudy":"Open the case study","journeyButton":"YOUR JOURNEY ↑","journeyTitle":"Your journey so far","journeyNote":"Built in this browser from what you do here. Never sent anywhere.","journeyClear":"Clear and start over"},"motion":{"openingHeadline":{"fadeOutStart":0.28,"fadeOutLength":0.112},"secondLine":{"fadeInStart":0.364,"fadeInLength":0.112,"fadeOutStart":2.7,"fadeOutLength":0.112},"textAppear":{"duration":1.1,"lineGap":0.12,"visibleShare":40},"paragraph":{"scrollLength":1.1,"allLitAt":80,"wordFade":0.25},"reel":{"screensPerProject":1.2,"cardFade":0.7},"fadeBlur":14,"switches":{"textAppear":true,"wordByWord":true,"cameraOrbit":true,"zoomPulse":true,"speedStreaks":true,"smoothJumps":true,"caseStudyMotion":true},"ambientSpeed":1,"easing":"easeOutCubic"},"type":{"interface":"Archivo, system-ui,sans-serif"},"style":{"network":{"nodeColour":"#e3e5f8","linkColour":"#ffffff","yourNodeColour":"#ffffff","speedStreaks":"#ffffff","zoomWarmColour":"#f4bdb8","largestNode":5.6,"thinnestLink":1.2,"thickestLink":2.8,"linkBrightness":0.85},"labelSizes":{"logo":18,"logoSecondPart":20,"soundButton":12,"stageMenu":11,"progress":11,"journeyButton":11,"readouts":11,"scrollHint":11,"eyebrows":12,"reelCounter":12,"chips":11,"metricLabels":11,"networkLabels":11,"journeyPanel":12},"textColours":{}},"projects":[{"t":"Project one title","o":"One sentence: the system you built and the decision it made possible.","slug":"project-01","l":["ARCHITECTURE","ANALYTICS"],"m":[["00%","OUTCOME METRIC"],["0.0×","SECOND METRIC"],["000k","SCALE"]]},{"t":"Project two title","o":"One sentence: the system you built and the decision it made possible.","slug":"project-02","l":["WEB & GROWTH"],"m":[["+0.0pt","CONVERSION"],["−00%","CYCLE TIME"]]},{"t":"Project three title","o":"One sentence: the system you built and the decision it made possible.","slug":"project-03","l":["EVALUATION","ANALYTICS"],"m":[["00%","DATA QUALITY"],["−00h","REPORTING TIME"]]},{"t":"Project four title","o":"One sentence: the system you built and the decision it made possible.","slug":"project-04","l":["ARCHITECTURE","WEB & GROWTH"],"m":[["00d","TIME TO VALUE"],["0","INTEGRATIONS"]]},{"t":"Project five title","o":"One sentence: the system you built and the decision it made possible.","slug":"project-05","l":["ANALYTICS","EVALUATION"],"m":[["00%","OUTCOME METRIC"],["00","QUERIES / MODELS"]]}]};
+</script>
+<script type="module">
+/* ---------- settings ---------- */
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const PACE=(reduce?.4:1)*window.SITE.motion.ambientSpeed; // ambient keeps running at 0.4x; speed from motion.json
+const DPR=Math.min(devicePixelRatio||1,2); // pixel ratio capped at 2
+const C=window.SITE; // site content (site/content/*.json)
+const PAL=C.stages.map(x=>({bg:x.background,text:x.text,accent:x.accent,sa:x.shaderA,sb:x.shaderB}));
+const NAMES=C.stages.map(x=>x.name);
+const PROJECTS=C.projects; // {t: title, l: lens labels, o: one line, m: [[value,label],...]}
+const ST=C.style,MO=C.motion,SW=MO.switches,hexRGB=h=>[1,3,5].map(k=>parseInt(h.slice(k,k+2),16)).join(','); // sizes and colours (site/content/style.json)
+const NP=PROJECTS.length,pad2=n=>String(n).padStart(2,'0');
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); // content is text, never HTML
+
+/* ---------- helpers ---------- */
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const ease=t=>1-Math.pow(1-t,3); // easeOutCubic
+const sstep=t=>t*t*(3-2*t); // for fades that must start and end gently
+const hex2=h=>{const n=parseInt(h.slice(1),16);return [n>>16,n>>8&255,n&255]};
+const mix=(a,b,k)=>{const x=hex2(a),y=hex2(b);return '#'+x.map((v,i)=>Math.round(v+(y[i]-v)*k).toString(16).padStart(2,'0')).join('')};
+const mixPal=(A,B,k)=>Object.fromEntries(Object.keys(A).map(key=>[key,mix(A[key],B[key],k)]));
+const rgba=(h,a)=>{const [r,g,b]=hex2(h);return `rgba(${r},${g},${b},${clamp(a)})`};
+let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- live profile (never sent) ---------- */
+const PKEY='signal-profile-v1';
+let prof=store.get(PKEY,{visits:[],events:[]});
+const evList=document.getElementById('events');
+function track(name,detail=''){
+  const e={name,detail,ts:Date.now()};prof.events.push(e);prof.events=prof.events.slice(-60);store.set(PKEY,prof);renderEvents();
+}
+function renderEvents(){
+  evList.innerHTML=prof.events.slice().reverse().slice(0,30).map(e=>{const d=new Date(e.ts);return `<li>${d.toTimeString().slice(0,8)} &nbsp;${e.name}${e.detail?' · '+e.detail:''}</li>`}).join('');
+}
+const now=Date.now(),last=prof.visits[prof.visits.length-1];
+prof.visits.push(now);prof.visits=prof.visits.slice(-20);store.set(PKEY,prof);
+const src=new URLSearchParams(location.search).get('utm_source')||(document.referrer?new URL(document.referrer).hostname.replace(/^www\./,''):'direct');
+track('session_start','via '+src);
+if(last){track(now-last>7*864e5?'return_after_7d':'return_visit')}
+document.getElementById('profileBtn').onclick=e=>{const p=document.getElementById('profile');const o=p.classList.toggle('open');e.target.setAttribute('aria-expanded',o);e.target.textContent=o?'YOUR JOURNEY ↓':'YOUR JOURNEY ↑'};
+document.getElementById('clear').onclick=()=>{prof={visits:[Date.now()],events:[]};store.set(PKEY,prof);track('session_start','via '+src)};
+
+/* ---------- stage 01 readouts ---------- */
+(function(){const d=new Date(),dev=innerWidth<700?'phone':'desktop';
+ document.getElementById('readouts').innerHTML=`ACQUIRED VIA · ${src.toUpperCase()}<br>TIME · ${d.toTimeString().slice(0,5)}<br>DEVICE · ${dev} ${innerWidth}×${innerHeight}<br><span id="ro4">SIGNAL · 1 OF 1,600</span>`;})();
+
+/* ---------- stage 02 words ---------- */
+const wordsEl=document.getElementById('words');
+wordsEl.innerHTML=wordsEl.textContent.trim().split(/\s+/).map(w=>`<span>${w}</span>`).join(' ');
+const wordSpans=[...wordsEl.children];if(!SW.wordByWord)wordSpans.forEach(w=>w.style.opacity='1'); // switched off: all words lit
+
+/* ---------- reel ---------- */
+const cards=document.getElementById('cards');
+cards.innerHTML=PROJECTS.map((p,i)=>`<article class="card pad" style="padding-top:0;padding-bottom:0" data-i="${i}" aria-hidden="true">
+ <div class="chips">${p.l.map(x=>`<span>${esc(x)}</span>`).join('')}</div>
+ <h2 class="h-l">${esc(p.t)}</h2><p class="lede">${esc(p.o)}</p>
+ <div class="metrics">${p.m.map(([v,l])=>`<div><b>${esc(v)}</b><small>${esc(l)}</small></div>`).join('')}</div>
+ <a class="hand" href="#" data-case="${i}">${esc(C.interface.openCaseStudy)}</a></article>`).join('');
+const cardEls=[...cards.children];let reelIdx=-1;const opened=new Set();
+cards.addEventListener('click',e=>{const a=e.target.closest('[data-case]');if(a){e.preventDefault();track('case_open','project '+(+a.dataset.case+1)+' (clicked)')}});
+document.getElementById('contact').onclick=e=>{if(e.currentTarget.getAttribute('href')==='#')e.preventDefault();track('contact_click')};
+
+/* ---------- headline reveals ---------- */
+requestAnimationFrame(()=>setTimeout(()=>document.querySelectorAll('#s01 .rise').forEach(el=>el.classList.add('in')),150));
+const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting)en.target.classList.add('in')}),{threshold:MO.textAppear.visibleShare/100});
+document.querySelectorAll('main section:not(#s01) .rise').forEach(el=>io.observe(el));
+
+/* ---------- canvas scenes (Point of light) ---------- */
+let CX=.68,CY=.46;
+const cv=document.getElementById('world');let ctx=cv.getContext('2d');const mainCtx=ctx;let W=0,H=0;
+function fit(){W=innerWidth;H=innerHeight;const ph=W<700;CX=ph?.56:.68;CY=ph?.74:.60;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0)}
+addEventListener('resize',()=>{fit();measure()});fit();
+
+function backdrop(c){const g=ctx.createRadialGradient(W*CX,H*CY,0,W*CX,H*CY,Math.max(W,H)*.85);g.addColorStop(0,c.bg);g.addColorStop(.62,c.sa);g.addColorStop(1,c.sb);ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
+function light(c,x,y,R,a,al){const g=ctx.createRadialGradient(x,y,0,x,y,R*6);g.addColorStop(0,rgba(c.text,(.25+.6*a)*al));g.addColorStop(.2,rgba(c.text,(.12+.25*a)*al));g.addColorStop(1,rgba(c.text,0));ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,R*6,0,6.283);ctx.fill();ctx.fillStyle=rgba(c.text,al);ctx.beginPath();ctx.arc(x,y,Math.max(1.5,R*.45),0,6.283);ctx.fill()}
+seed=11;const FIELD=Array.from({length:1600},()=>({x:rnd(),y:rnd(),z:.2+rnd()*.8,ph:rnd()*6.28}));
+seed=23;const TREE=[];(function grow(x,y,ang,len,depth){const n=depth===0?3:2+(rnd()<.4?1:0);for(let k=0;k<n;k++){const a=ang+(depth===0?(k/n)*6.283+rnd()*.5:(rnd()-.5)*1.3),l=len*(.65+rnd()*.3);const nx=x+Math.cos(a)*l,ny=y+Math.sin(a)*l*.8;TREE.push({x1:x,y1:y,x2:nx,y2:ny,depth,ph:rnd()});if(depth<2)grow(nx,ny,a,l*.7,depth+1)}})(0,0,0,.16,0);
+const TIPS=TREE.filter(n=>n.depth===2);const TIP5=[0,1,2,3,4].map(i=>TIPS[Math.floor(i*TIPS.length/5)]);
+seed=37;const ORB=Array.from({length:340},()=>({sx:rnd(),sy:rnd(),r:.08+Math.pow(rnd(),.7)*.28,ph:rnd()*6.283,sp:.5+rnd(),z:rnd()}));
+
+const SCENES=[
+ // 0 Arrival: field; one point brightens, then the camera falls in toward it
+ (c,p,t,al)=>{const e=ease(clamp(p/.5)),fall=ease(clamp((p-.45)/.55));const ox=W*CX,oy=H*CY;
+   for(const q of FIELD){let x=(q.x+Math.sin(t*.00008*q.z+q.ph)*.01)*W,y=(q.y+Math.cos(t*.00006+q.ph)*.008)*H;
+     const k=1+fall*3*q.z;x=ox+(x-ox)*k;y=oy+(y-oy)*k;if(x<-5||x>W+5||y<-5||y>H+5)continue;
+     ctx.fillStyle=rgba(c.text,(.2+.45*q.z)*(1-.55*e)*(1-fall*.6)*al);const r=(.5+q.z*1.1)*(1+fall*1.5*q.z);ctx.fillRect(x,y,r,r)}
+   light(c,ox,oy,2+(e*.05+fall*.03)*Math.min(W,H)*(1+.05*Math.sin(t*.003)),e,al)},
+ // 1 First steps: activation spark; branch growth follows the words lighting up; reel lights one tip per project
+ (c,p,t,al,x)=>{const u=Math.min(W,H)*1.4,ox=W*CX,oy=H*CY;const e=ease(clamp(p));
+   TREE.forEach(n=>{const s=n.depth*.28,g=clamp((e-s)/.3);if(g<=0)return;const x2=n.x1+(n.x2-n.x1)*g,y2=n.y1+(n.y2-n.y1)*g;
+     ctx.strokeStyle=rgba(c.text,(.25+.35*(1-n.depth/3))*al);ctx.lineWidth=1.4-n.depth*.35;ctx.beginPath();ctx.moveTo(ox+n.x1*u,oy+n.y1*u);ctx.lineTo(ox+x2*u,oy+y2*u);ctx.stroke();
+     if(g>=1){const lit=clamp((e-s-.3)/.15),pulse=.8+.2*Math.sin(t*.004+n.ph*6),hot=x&&x.tip===n;const X=ox+n.x2*u,Y=oy+n.y2*u,R=(2.4-n.depth*.5)*pulse*(hot?2.4:1);
+       const gg=ctx.createRadialGradient(X,Y,0,X,Y,R*5);gg.addColorStop(0,rgba(c.accent,(hot?.9:.6)*lit*al));gg.addColorStop(1,rgba(c.accent,0));ctx.fillStyle=gg;ctx.beginPath();ctx.arc(X,Y,R*5,0,6.283);ctx.fill();
+       ctx.fillStyle=rgba(c.text,(.5+.5*lit)*al);ctx.beginPath();ctx.arc(X,Y,R*.7,0,6.283);ctx.fill()}});
+   light(c,ox,oy,2+Math.min(W,H)*.035,1,al)},
+ // 2 Habit: orbit
+ (c,p,t,al)=>{const e=ease(clamp(p*1.2)),ox=W*CX,oy=H*CY,u=Math.min(W,H);
+   ORB.forEach(q=>{const a=q.ph+t*.0003*q.sp/(q.r*4),tx=ox+Math.cos(a)*q.r*u*1.3,ty=oy+Math.sin(a)*q.r*u*.95,wx=(q.sx+Math.sin(t*.0002+q.ph)*.03)*W,wy=(q.sy+Math.cos(t*.00017+q.ph)*.03)*H,k=clamp(e*1.2-q.z*.2);
+     ctx.fillStyle=rgba(c.text,(.25+.5*k)*al);ctx.beginPath();ctx.arc(wx+(tx-wx)*k,wy+(ty-wy)*k,1+q.z*1.4,0,6.283);ctx.fill()});
+   light(c,ox,oy,2+u*.035,.8+.2*e,al)},
+ // 3 Staying: rings
+ (c,p,t,al)=>{const e=clamp(p*1.2),ox=W*CX,oy=H*CY,u=Math.min(W,H);
+   for(let k=0;k<8;k++){const g=ease(clamp((e-k/8*.9)/.25));if(g<=0)continue;const R=(.045+k*.045)*u*g;ctx.beginPath();
+     for(let i=0;i<=120;i++){const a=i/120*6.283,w=1+.025*Math.sin(a*5+k*1.7)+.015*Math.sin(a*11+k);const X=ox+Math.cos(a)*R*w*1.15,Y=oy+Math.sin(a)*R*w;i?ctx.lineTo(X,Y):ctx.moveTo(X,Y)}
+     ctx.strokeStyle=rgba(k%2?c.accent:c.text,(.18+.25*(1-k/8))*(.6+.4*g)*al);ctx.lineWidth=k%2?1.6:1;ctx.stroke()}
+   light(c,ox,oy,2+u*.03*(1+.04*Math.sin(t*.0025)),1,al)},
+ // 4 Come back: drift away, curve back, relight; the field returns
+ (c,p,t,al)=>{const u=Math.min(W,H),home={x:W*CX,y:H*CY},far={x:W*.74,y:H*.06};
+   const at=v=>{if(v<.45){const k=ease(v/.45);return {x:home.x+(far.x-home.x)*k,y:home.y+(far.y-home.y)*k,a:1-.8*k}}
+     if(v<.85){const k=(v-.45)/.4,cx=W*.78,cy=H*1.02;return {x:(1-k)*(1-k)*far.x+2*(1-k)*k*cx+k*k*home.x,y:(1-k)*(1-k)*far.y+2*(1-k)*k*cy+k*k*home.y,a:.2+.3*k}}
+     return {x:home.x,y:home.y,a:.5+.5*ease((v-.85)/.15)}};
+   const relit=ease(clamp((p-.85)/.15));
+   for(const q of FIELD){ctx.fillStyle=rgba(c.text,(.2+.45*q.z)*(.15+.6*relit)*al);const r=.5+q.z*1.1;ctx.fillRect((q.x+Math.sin(t*.00008*q.z+q.ph)*.01)*W,(q.y+Math.cos(t*.00006+q.ph)*.008)*H,r,r)}
+   ctx.beginPath();for(let i=0;i<=80;i++){const q=at(i/80*Math.min(p,.85));i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)}
+   ctx.setLineDash([2,6]);ctx.strokeStyle=rgba(c.text,.35*al);ctx.lineWidth=1.2;ctx.stroke();ctx.setLineDash([]);
+   const q=at(p);light(c,q.x,q.y,2+u*.03*q.a,q.a,al)}];
+
+/* ---------- scroll model: progress per section, written to CSS variables ---------- */
+const SECS=[...document.querySelectorAll('main section')].map(el=>({el,id:el.id,stage:+el.dataset.stage,scene:+el.dataset.scene,top:0,h:0}));
+function measure(){let y=0;SECS.forEach(s=>{const r=s.el.getBoundingClientRect();s.top=r.top+scrollY;s.h=r.height})}
+measure();addEventListener('load',measure);
+const visited=new Set();let curStage=-1;
+const menuBtns=[...document.querySelectorAll('#menu button')];
+menuBtns.forEach((b,i)=>b.onclick=()=>{const s=SECS.find(x=>x.id===b.dataset.go);scrollTo({top:s.top+(i===0?0:1),behavior:reduce||!SW.smoothJumps?'auto':'smooth'});track('menu_jump',NAMES[i].toLowerCase())});
+
+/* sound: synthesized, off by default; master gain starts at 0 */
+let AC=null,master=null,oscs=[],soundOn=false;
+document.getElementById('sound').onclick=e=>{
+ if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();const comp=AC.createDynamicsCompressor();master=AC.createGain();master.gain.value=0;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=600;
+  [55,82.5,110.2].forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=i?'sine':'triangle';o.frequency.value=f;g.gain.value=[.5,.3,.15][i];o.connect(g).connect(lp);o.start();oscs.push(o)});
+  lp.connect(master).connect(comp).connect(AC.destination)}
+ soundOn=!soundOn;AC.resume();master.gain.setTargetAtTime(soundOn?.12:0,AC.currentTime,.4);
+ e.target.textContent=soundOn?C.interface.soundOn:C.interface.soundOff;e.target.setAttribute('aria-pressed',soundOn);track(soundOn?'sound_on':'sound_off')};
+const BASE=[55,61.7,69.3,73.4,82.5];
+
+
+/* ---------- test and review flags (?freeze=1 ?blockout=1 ?perf=1) ---------- */
+const Q=new URLSearchParams(location.search);
+const FREEZE=Q.has('freeze'),BLOCKOUT=Q.has('blockout'),PERF=Q.has('perf');
+if(BLOCKOUT){const G=[['#4a4a4a','#3a3a3a','#2a2a2a'],['#6a6a6a','#5a5a5a','#4a4a4a'],['#bdbdbd','#aaaaaa','#909090'],['#3c3c3c','#2c2c2c','#1c1c1c'],['#7a7a7a','#6a6a6a','#5a5a5a']];
+  PAL.forEach((pp,i)=>{pp.bg=G[i][0];pp.sa=G[i][1];pp.sb=G[i][2];pp.accent=i==2?'#222222':'#dddddd';pp.text=i==2?'#111111':'#ffffff'})}
+
+/* ---------- 01 → 02: the network and the fall into your node ----------
+   Camera distance on a log curve; stage 02 lives inside the node (portal) and is
+   the same image as stage 02 on its own once the lens fills the screen, so nothing ever switches. */
+const FR=document.getElementById('front'),fctx=FR.getContext('2d');
+
+const SOURCE_NODE=(()=>{const q=new URLSearchParams(location.search),s=(q.get('utm_source')||'').toLowerCase(),ref=(document.referrer?new URL(document.referrer).hostname:'').replace(/^www\./,'');
+  if(q.has('gclid'))return 'Google Ads';if(q.has('fbclid'))return 'Meta Ads';if(q.has('ttclid'))return 'TikTok';
+  const k=s||ref;if(!k)return 'Direct';
+  const map=[[/linkedin|lnkd/,'LinkedIn'],[/google/,'Google Search'],[/facebook|instagram|meta/,'Meta Ads'],[/tiktok/,'TikTok'],[/^t\.co$|twitter|x\.com/,'X'],[/youtube/,'YouTube'],[/mail|newsletter|email/,'Email'],[/sms|text/,'SMS'],[/qr/,'QR code']];
+  for(const [r,n] of map)if(r.test(k))return n;return 'Referral · '+k})();
+const NET_NAMES=C.networkLabels;
+let NET=null;let mainKey=null,frontDirty=false,lastCam='';
+/* Stage 01 web: links fade linearly with distance (150 px, opacity 0.4 to 0), nodes at opacity 0.5 with a
+   random radius up to 3 px, lines to the pointer within 140 px, 4 nodes added per click, round edge fade at 80%.
+   Nodes live in 3D and drift in 3D, links are found in screen space, so the web forms and breaks as you drift
+   and as the camera falls; labelled channels and tools never link to each other. */
+/* stage 01 timeline in screens of scroll: the 300° orbit turns at ~85° a screen */
+const TL={bright:.308,swing0:.392,reveal:.14,swingLen:2.367,fall0:2.759,fallLen:.9,em0:3.619,emLen:.3,span:3.919,yaw:200*Math.PI/180, // 200° orbit, long smooth zoom
+  copy:{o1:[MO.openingHeadline.fadeOutStart,MO.openingHeadline.fadeOutLength],o2in:[MO.secondLine.fadeInStart,MO.secondLine.fadeInLength],o2out:[MO.secondLine.fadeOutStart,MO.secondLine.fadeOutLength]}}; // text timing from site/content/motion.json
+const WEB={total:300,glowCount:20,D3:7.4,linkA:ST.network.linkBrightness,lineW:2,grab:140,grabA:1,push:1,maxPush:20,node:ST.network.nodeColour};
+/* the look of your node at rest (white core about 3 px, soft glow about 30 px), drawn once and reused for its 100 look-alikes */
+const GLOWS=[];const GLOW=(()=>{const c=document.createElement('canvas'),S=128;c.width=c.height=S;const g=c.getContext('2d'),m=S/2,k=S/60;
+  const gr=g.createRadialGradient(m,m,0,m,m,30*k);const YN=hexRGB(ST.network.yourNodeColour);gr.addColorStop(0,`rgba(${YN},.3)`);gr.addColorStop(.2,`rgba(${YN},.14)`);gr.addColorStop(1,`rgba(${YN},0)`);g.fillStyle=gr;g.fillRect(0,0,S,S);
+  const h=g.createRadialGradient(m,m,0,m,m,6.1*k);h.addColorStop(0,`rgba(${YN},1)`);h.addColorStop(.52,`rgba(${YN},.97)`);h.addColorStop(1,`rgba(${YN},0)`);g.fillStyle=h;g.beginPath();g.arc(m,m,6.1*k,0,6.283);g.fill();return c})();
+// the same glow pre-drawn at fixed pixel sizes, so drawing one is a straight copy (no rescaling each frame)
+for(const px of [60]){ // your node at rest: 30 px glow radius
+const d=Math.min(devicePixelRatio||1,2),c=document.createElement('canvas');c.width=c.height=Math.round(px*d);c.getContext('2d').drawImage(GLOW,0,0,c.width,c.height);GLOWS.push({px,c})}
+function buildNet(){
+  seed=91;
+  const names=NET_NAMES.filter(n=>n!==SOURCE_NODE),NN=names.length,NF=WEB.total-NN,CAP=WEB.total+WEB.maxPush;
+  // the same large world as the earlier web: 60 × 34 × 60 units, fitted to the screen's shape
+  const asp=innerWidth/innerHeight,hx=30*clamp(asp/1.6,.32,1.3),BOX={x0:-hx,x1:hx,y0:-17,y1:17,z0:-28,z1:28}; // centred on your node so every angle of the 300° orbit has nodes to explore
+  const base=new Float32Array(CAP*3),amp=new Float32Array(CAP*3),ph=new Float32Array(CAP*3),pos=new Float32Array(CAP*3),size=new Float32Array(CAP),kind=new Float32Array(CAP),bri=new Float32Array(CAP),glow=new Uint8Array(CAP);
+  const yF=-TL.yaw,tF=.34,FD=[Math.sin(yF)*Math.cos(tF),Math.sin(tF),Math.cos(yF)*Math.cos(tF)]; // direction the camera falls in from, after the orbit
+  const ok=(x,y,z,n)=>{if(Math.hypot(x,y,z)<2.2)return false;const t=x*FD[0]+y*FD[1]+z*FD[2];if(t>-2&&Math.hypot(x-FD[0]*t,y-FD[1]*t,z-FD[2]*t)<1.6)return false; // clear of your node and the flight path
+    for(let j=0;j<n;j++){const dx=x-base[j*3],dy=y-base[j*3+1],dz=z-base[j*3+2];if(dx*dx+dy*dy+dz*dz<2.6)return false}return true};
+  const TIERS=[1.6,2.6,3.8,5.2]; // staggered disc radii in px (at the distance of your node), all smaller than your node
+  const add=(i,kd,gl,at)=>{let x,y,z,tries=0;if(at){[x,y,z]=at}else do{x=BOX.x0+rnd()*(BOX.x1-BOX.x0);y=BOX.y0+rnd()*(BOX.y1-BOX.y0);z=BOX.z0+rnd()*(BOX.z1-BOX.z0)}while(!ok(x,y,z,i)&&++tries<120);
+    base[i*3]=x;base[i*3+1]=y;base[i*3+2]=z;for(let a=0;a<3;a++){amp[i*3+a]=.3+rnd()*.6;ph[i*3+a]=rnd()*6.283}
+    glow[i]=gl?1:0;kind[i]=kd;
+    if(gl){bri[i]=1;size[i]=0}else{const t=kd===1?2:Math.min(3,Math.floor(Math.pow(rnd(),1.6)*4));size[i]=TIERS[t]*(.9+.15*rnd());bri[i]=kd===1?.95:.55+.12*t+.1*rnd()}};
+  // 26 labelled channels and tools, 100 look-alikes of your node, the rest staggered discs, mixed through the volume
+  const order=[...Array(NN).fill(1),...Array(WEB.glowCount).fill(2),...Array(NF-WEB.glowCount).fill(0)].sort(()=>rnd()-.5);const named=[];let ni=0;
+  order.forEach((t,i)=>{add(i,t===1?1:0,t===2);if(t===1)named.push({n:names[ni++],i})});
+  const D3=WEB.D3*Math.cbrt(hx/30); // same link density whatever the screen's shape
+  return {D3,named,base,amp,ph,pos,size,kind,bri,glow,count:WEB.total,CAP,add,
+    sx:new Float32Array(CAP),sy:new Float32Array(CAP),sa:new Float32Array(CAP),sd:new Float32Array(CAP),
+    };
+}
+/* our own camera: looks at your node (the origin) from (ex,ey,ez) with "up" = +y, perspective with
+   vertical field of view fov, and holds the origin at (CX·W, CY·H) on screen; replaces three.js */
+const CAM={ex:0,ey:0,ez:1,r:[1,0,0],u:[0,1,0],f:[0,0,-1],fpx:1,
+  set(ex,ey,ez,fov){this.ex=ex;this.ey=ey;this.ez=ez;const l=Math.hypot(ex,ey,ez),fx=-ex/l,fy=-ey/l,fz=-ez/l;this.f=[fx,fy,fz];
+    const rl=Math.hypot(fz,fx),rx=-fz/rl,rz=fx/rl;this.r=[rx,0,rz];this.u=[-rz*fy,rz*fx-rx*fz,rx*fy];this.fpx=(H/2)/Math.tan(fov*Math.PI/360)},
+  depth(x,y,z){const f=this.f;return (x-this.ex)*f[0]+(y-this.ey)*f[1]+(z-this.ez)*f[2]},
+  toScreen(x,y,z,out){const dx=x-this.ex,dy=y-this.ey,dz=z-this.ez,r=this.r,u=this.u,f=this.f,zc=dx*f[0]+dy*f[1]+dz*f[2];
+    out[0]=W*CX+(dx*r[0]+dz*r[2])/zc*this.fpx;out[1]=H*CY-(dx*u[0]+dy*u[1]+dz*u[2])/zc*this.fpx;out[2]=zc;return out},
+  ray(X,Y){const xc=(X-W*CX)/this.fpx,yc=-(Y-H*CY)/this.fpx,r=this.r,u=this.u,f=this.f;
+    const d=[r[0]*xc+u[0]*yc+f[0],u[1]*yc+f[1],r[2]*xc+u[2]*yc+f[2]],l=Math.hypot(...d);return [d[0]/l,d[1]/l,d[2]/l]}};
+function driftNet(N,t){const {base,amp,ph,pos}=N,ts=t/1000;
+  for(let i=0;i<N.count;i++)for(let a=0;a<3;a++){const j=i*3+a;pos[j]=base[j]+amp[j]*Math.sin(ts*(.18+.07*a)+ph[j])}}
+function projectNet(N,cx,cy,Rv,fade){const {pos,sx,sy,sa,sd}=N,o=[0,0,0];
+  for(let i=0;i<N.count;i++){const j=i*3;CAM.toScreen(pos[j],pos[j+1],pos[j+2],o);const w=o[2],X=o[0],Y=o[1];
+    if(w<.35){sa[i]=0;continue}
+    sx[i]=X;sy[i]=Y;sd[i]=w;sa[i]=clamp(1-(w-6)/58,.18,1)*sstep(clamp((w-.6)/1.8))*fade}}
+const ptr={x:0,y:0,on:false};
+addEventListener('pointermove',e=>{ptr.x=e.clientX;ptr.y=e.clientY;ptr.on=e.pointerType!=='touch'},{passive:true});
+document.addEventListener('pointerleave',()=>{ptr.on=false});
+/* the web, drawn as solid discs and thick lines ; lines and discs are
+   grouped into brightness and width bands so each band is one draw call. Links use 32 brightness steps and
+   9 widths 0.2 px apart, fine enough that shading by distance reads as continuous */
+const LA=32,LW=9; // link brightness steps, link width steps (1.2 to 2.8 px)
+const _LB=Array.from({length:LA*LW},()=>[]),_DB=Array.from({length:8},()=>[]);
+const discR=(N,i)=>clamp(N.size[i]*26/N.sd[i],1.2,Math.max(1.2,ST.network.largestNode)); // never as big as your node
+function drawWeb(N,uPx,mul){
+  const {sx,sy,sa,sd,kind,pos,bri}=N,D3=N.D3,D2=D3*D3;let links=0;
+  for(const b of _LB)b.length=0;for(const b of _DB)b.length=0;
+  const vis=[];for(let i=0;i<N.count;i++)if(sa[i]>=.02)vis.push(i);
+  for(let a=0;a<vis.length;a++){const i=vis[a],xi=pos[i*3],yi=pos[i*3+1],zi=pos[i*3+2],ki=kind[i],ai=sa[i]*bri[i];
+    for(let q=a+1;q<vis.length;q++){const j=vis[q];if(ki===1&&kind[j]===1)continue; // channels and tools stay disconnected
+      const ex=xi-pos[j*3],ey=yi-pos[j*3+1],ez=zi-pos[j*3+2],d2=ex*ex+ey*ey+ez*ez;if(d2>D2)continue;
+      const al=WEB.linkA*(1-sstep(clamp((Math.sqrt(d2)-D3*.65)/(D3*.35))))*Math.min(ai,sa[j]*bri[j])*mul;if(al<.02)continue; // fades out as nodes drift apart
+      const wv=clamp(clamp(WEB.lineW*18/Math.min(sd[i],sd[j]),1,3.2)-1.5,0,2); // nearer = thicker; same 1.2-2.8 px range and average as the old 3 widths
+      const wb=Math.round(wv*(LW-1)/2),ab=Math.min(LA-1,Math.floor(al/WEB.linkA*LA));
+      _LB[ab*LW+wb].push(i,j);links++}}
+  fctx.lineCap='round';
+  for(let ab=0;ab<LA;ab++)for(let wb=0;wb<LW;wb++){const L=_LB[ab*LW+wb];if(!L.length)continue;fctx.lineWidth=ST.network.thinnestLink+wb*(ST.network.thickestLink-ST.network.thinnestLink)/(LW-1);fctx.strokeStyle=rgba(ST.network.linkColour,(ab+.5)/LA*WEB.linkA);fctx.beginPath();
+    for(let q=0;q<L.length;q+=2){fctx.moveTo(sx[L[q]],sy[L[q]]);fctx.lineTo(sx[L[q+1]],sy[L[q+1]])}fctx.stroke()}
+  for(const i of vis){if(N.glow[i])continue;const al=Math.min(1,(.35+.65*bri[i])*sa[i]*mul*1.1);_DB[Math.min(7,Math.floor(al*8))].push(i)}
+  for(let b=0;b<8;b++){const D=_DB[b];if(!D.length)continue;fctx.fillStyle=rgba(WEB.node,(b+.5)/8);fctx.beginPath();
+    for(const i of D){const r=discR(N,i);fctx.moveTo(sx[i]+r,sy[i]);fctx.arc(sx[i],sy[i],r,0,6.283)}fctx.fill()}
+  for(const i of vis){if(!N.glow[i])continue;const G=GLOWS[0]; // exactly your node's size and brightness at rest
+    fctx.globalAlpha=Math.min(1,mul*sstep(clamp((sd[i]-.6)/1.8)));fctx.drawImage(G.c,sx[i]-G.px/2,sy[i]-G.px/2,G.px,G.px)} // exact position: snapping to whole pixels made slow drift stop-go // looks like your node
+  fctx.globalAlpha=1;
+  if(ptr.on&&mul>.02){const G=WEB.grab;fctx.lineWidth=1.2;
+    for(const i of vis){const d=Math.hypot(sx[i]-ptr.x,sy[i]-ptr.y);if(d<G){fctx.strokeStyle=rgba(ST.network.linkColour,WEB.grabA*(1-d/G)*sa[i]*mul);fctx.beginPath();fctx.moveTo(sx[i],sy[i]);fctx.lineTo(ptr.x,ptr.y);fctx.stroke()}}}
+  window.__segs=links;
+}
+let pushed=0;
+addEventListener('click',e=>{if(!NET||!webLive||pushed>=WEB.maxPush||e.target.closest('a,button,nav,.profile,input'))return;
+  const N=NET,dir=CAM.ray(e.clientX,e.clientY),d=Math.hypot(CAM.ex,CAM.ey,CAM.ez)*(.85+rnd()*.25),i=N.count; // one node per click or tap, up to 20
+  N.add(i,0,false,[CAM.ex+dir[0]*d,CAM.ey+dir[1]*d,CAM.ez+dir[2]*d]);N.count++;pushed++;
+  track('web_click','added node '+pushed+' of '+WEB.maxPush)});
+let webLive=false,lastT=0;
+NET=buildNet();window.__NET=NET;
+const NODE_R=.5,LENS=.86;
+let spd=0,lastP=0,lastMs=0,zoomState=null;
+seed=55;const RAYS=Array.from({length:90},()=>({a:rnd()*6.283,o:rnd(),w:.5+rnd()}));
+const fit2=()=>{FR.width=W*DPR;FR.height=H*DPR;fctx.setTransform(DPR,0,0,DPR,0,0);};
+addEventListener('resize',fit2);fit2();
+function drawStage02Into(c2,t){const sv=ctx;ctx=c2;SCENES[1](PAL[1],.2,t,1,null);ctx=sv}
+/* stage 02's backdrop, scaled about the node centre; at scale 1 it is exactly backdrop(PAL[1]) */
+function backdropScaled(c2,c,sc){const g=c2.createRadialGradient(W*CX,H*CY,0,W*CX,H*CY,Math.max(W,H)*.85*sc);g.addColorStop(0,c.bg);g.addColorStop(.62,c.sa);g.addColorStop(1,c.sb);c2.fillStyle=g;c2.fillRect(0,0,W,H)}
+/* draws stage 01 + the fall for local progress p; returns how far the lens has opened (1 = full screen) */
+/* Stage 01 timeline (local progress p of the 2.4-screen pin):
+   0-.22 point brightens · .28-.74 slow sideways swing around your node · .72-.88 fall, the node grows
+   as a soft pale glow until the screen is pale · .86-1 stage 02's colours come up out of it. */
+const TINT=hexRGB(ST.network.zoomWarmColour),WA=.7; // warm tint, at most 70% // the softer white: a pale tint that never reaches full opacity
+let AW=0,AE=0,MENU=null;const _menuEl=document.getElementById('menu');const _mr=()=>{MENU=_menuEl.getBoundingClientRect()};addEventListener('resize',_mr);requestAnimationFrame(_mr); // how white the screen is; how far stage 02 has emerged
+function arrival(p,t,dt){
+  const ms=performance.now(),v=Math.abs(p-lastP)/Math.max((ms-lastMs)/1000,.001);lastP=p;lastMs=ms;
+  spd=spd+(Math.min(1,v*3)-spd)*.12;   // smoothed scroll speed
+  const ph=W<700;
+  const sc=p*TL.span; // screens scrolled into stage 01
+  const bright=ease(clamp(sc/TL.bright)), reveal=sstep(clamp((sc-TL.swing0)/TL.reveal)), sw=sstep(clamp((sc-TL.swing0)/TL.swingLen)),
+        f=clamp((sc-TL.fall0)/TL.fallLen), kf=sstep(f), em=clamp((sc-TL.em0)/TL.emLen);
+  const cx=W*CX,cy=H*CY,Rfull=Math.max(Math.hypot(cx,cy),Math.hypot(W-cx,cy),Math.hypot(cx,H-cy),Math.hypot(W-cx,H-cy));
+  if(NET&&p>=1){AW=0;AE=1;window.__sig={p,k:1,dist:0,dEnd:0,Rl:1e9,Rfull,spd,open:1,full:true};return 1} // stage 02 has fully emerged: caller draws it directly
+  if(NET&&em>0){ // stage 02 comes up out of the white: stage 02 on the main layer (as after the fall), white on top, centre clearing first
+    AW=1;AE=sstep(em);fctx.clearRect(0,0,W,H);frontDirty=true;
+    const ac=1-sstep(clamp(em/.7)),ae=1-sstep(clamp((em-.3)/.7));
+    // the tint is see-through, so stage 01's colour underneath hands over to stage 02's at the same pace
+    fctx.globalAlpha=1-AE;const sv=ctx;ctx=fctx;backdrop(PAL[0]);ctx=sv;fctx.globalAlpha=1;
+    const ov=fctx.createRadialGradient(cx,cy,0,cx,cy,Rfull);ov.addColorStop(0,`rgba(${TINT},${ac*WA})`);ov.addColorStop(1,`rgba(${TINT},${ae*WA})`);fctx.fillStyle=ov;fctx.fillRect(0,0,W,H);
+    window.__sig={p,k:1,dist:0,dEnd:0,Rl:1e9,Rfull,spd,open:em,full:false,white:1};return {stage02OnMain:true,ae:AE}}
+  const bk=W+'x'+H+PAL[0].bg;if(!NET||mainKey!==bk){backdrop(PAL[0]);mainKey=bk}
+  fctx.clearRect(0,0,W,H);frontDirty=true;
+  if(!NET){SCENES[0](PAL[0],p,t,1);AW=0;AE=0;return 0}
+  const fov=50+(reduce||!SW.zoomPulse?0:14*spd*Math.sin(Math.PI*kf));
+  const uPx=H/(2*Math.tan(fov*Math.PI/360));
+  const far=ph?34:28, near0=ph?11:9;                          // closes in steadily through the orbit
+  const swl=clamp((sc-TL.swing0)/TL.swingLen),d1=far*Math.pow(near0/far,swl),Rpx0=NODE_R*uPx/d1; // log scale: constant apparent zoom speed, then the sudden fall
+  const dWhite=NODE_R*uPx/(1.05*Rfull+Rpx0);                 // distance at which the node's white fills the screen
+  // the zoom into your node, in log distance: it starts at exactly the orbit's zoom speed and accelerates smoothly
+  const L0=Math.log(d1),L1=Math.log(dWhite),m0=-Math.log(far/near0)/TL.swingLen*TL.fallLen,dist=Math.exp(L0+m0*f+(L1-L0-m0)*f*f);
+  const tilt=.13+.08*Math.sin(Math.PI*sw)+.21*kf, yaw=reduce||!SW.cameraOrbit?0:-TL.yaw*sw; // a gentle rise and fall while orbiting
+  CAM.set(Math.sin(yaw)*Math.cos(tilt)*dist,Math.sin(tilt)*dist,Math.cos(yaw)*Math.cos(tilt)*dist,fov);
+  const Rv=Math.max(W,H)*(W<700?.8:.62),netFade=1-clamp((kf-.45)/.45);
+  lastT=t;if(!FREEZE||!NET.drifted){const _d=performance.now();driftNet(NET,t);NET.drifted=true;lastCam='';if(PERF){window.__pt=window.__pt||{};window.__pt.drift=(window.__pt.drift||0)+performance.now()-_d}}
+  const netOn=netFade>.01;
+  const col=PAL[0].text,Rpx=NODE_R*uPx/dist;
+  // the web: links found on screen, fading with distance; they break as you swing round and fall in
+  webLive=netFade>.05&&kf<.3;
+  if(netOn){const _a=performance.now();projectNet(NET,cx,cy,Rv,netFade);const _b=performance.now();drawWeb(NET,uPx,1);if(PERF){window.__pt=window.__pt||{};window.__pt.project=(window.__pt.project||0)+_b-_a;window.__pt.web=(window.__pt.web||0)+performance.now()-_b}
+    let vis=0,strong=0;for(let i=0;i<NET.count;i++){if(NET.sa[i]>.02)vis++;if(NET.sa[i]>.3)strong++}window.__web={nodes:NET.count,onScreen:vis,clearlyVisible:strong}}
+  // labels: the real channels and tools, never linked to each other
+  const la=reveal*(1-clamp(kf/.3));
+  const HUDR=[_menuEl.getBoundingClientRect(),document.getElementById('readouts').getBoundingClientRect()];
+  const COPY=[[document.getElementById('l1').getBoundingClientRect(),+(document.getElementById('l1').style.opacity||1)],[document.querySelector('#s01 .line2').getBoundingClientRect(),copyL2]];
+  if(la>.01){fctx.font=`500 ${ST.labelSizes.networkLabels}px ${C.type.interface}`;const lcol=ST.textColours.networkLabels||col;fctx.textBaseline='middle';
+    const placed=[];const order=NET.named.filter(nd=>NET.sa[nd.i]>=.02).sort((a,b)=>NET.sd[a.i]-NET.sd[b.i]); // nearest first; skip a label that would overlap one already drawn
+    for(const nd of order){const x=NET.sx[nd.i],y=NET.sy[nd.i];if(x<-80||x>W||y<0||y>H)continue;
+      const r=discR(NET,nd.i),lbl=nd.n.toUpperCase(),tw=fctx.measureText(lbl).width,lx=x+r+6;
+      let cover=1;for(const [rc,op] of COPY)if(op>.02&&lx<rc.right+8&&lx+tw>rc.left-8&&y>rc.top-10&&y<rc.bottom+10)cover=Math.min(cover,1-.92*op); // only labels that touch the copy dim
+      for(const rc of HUDR)if(lx<rc.right+8&&lx+tw>rc.left-8&&y>rc.top-12&&y<rc.bottom+12)cover*=.1; // keep clear of the stage menu and readouts
+const box=[lx-3,y-8,lx+tw+3,y+8];if(placed.some(b=>box[0]<b[2]&&box[2]>b[0]&&box[1]<b[3]&&box[3]>b[1]))continue;placed.push(box);
+      fctx.fillStyle=rgba(lcol,.85*la*cover);fctx.fillText(lbl,lx,y)}}
+  // speed streaks, only while moving fast
+  if(!reduce&&SW.speedStreaks&&kf>.02&&kf<.9&&spd>.04){fctx.lineWidth=1;for(const r of RAYS){const r0=Rpx*1.6+((r.o+t*.00025*(1+5*spd))%1)*Rfull,len=spd*Rfull*.22*r.w;
+      fctx.strokeStyle=rgba(ST.network.speedStreaks,.6*spd*Math.sin(Math.PI*kf));fctx.beginPath();fctx.moveTo(cx+Math.cos(r.a)*r0,cy+Math.sin(r.a)*r0);fctx.lineTo(cx+Math.cos(r.a)*(r0+len),cy+Math.sin(r.a)*(r0+len));fctx.stroke()}}
+  // your node: a bright point, then a soft white glow with no edge that grows until the screen is white
+  const R0=(5+bright*Math.min(W,H)*.05)*(1+.05*Math.sin(t*.003));
+  const gg=fctx.createRadialGradient(cx,cy,0,cx,cy,R0*6);gg.addColorStop(0,rgba(col,.25+.6*bright));gg.addColorStop(.2,rgba(col,.12+.25*bright));gg.addColorStop(1,rgba(col,0));
+  if(Rpx-Rpx0<R0*6){fctx.fillStyle=gg;fctx.beginPath();fctx.arc(cx,cy,R0*6,0,6.283);fctx.fill()}
+  const core=Math.max(3.2,R0*.5)+Math.max(0,Rpx-Rpx0), halo=core*1.9; // grows from a point by the distance fallen
+  const grow=clamp((Rpx-Rpx0)/12); // before the fall it is just your bright point; the pale glow grows in as you fall
+  const tc=mix(ST.network.yourNodeColour,ST.network.zoomWarmColour,grow),[tr,tg,tb]=hex2(tc),TC=`${tr},${tg},${tb}`; // white point at rest, warming as it grows
+  const wg=fctx.createRadialGradient(cx,cy,0,cx,cy,halo);wg.addColorStop(0,`rgba(${TC},${WA*grow+(1-grow)})`);wg.addColorStop(core/halo,`rgba(${TC},${WA*grow+.97*(1-grow)})`);wg.addColorStop(.8,`rgba(${TC},${.3*WA})`);wg.addColorStop(1,`rgba(${TC},0)`);
+  fctx.fillStyle=wg;if(halo>=Rfull)fctx.fillRect(0,0,W,H);else{fctx.beginPath();fctx.arc(cx,cy,halo,0,6.283);fctx.fill()}
+  AW=clamp((core-Rfull*.35)/(Rfull*.7));
+  AE=0;
+  const ro=document.getElementById('ro4');if(ro)ro.textContent=`YOUR NODE · ${SOURCE_NODE.toUpperCase()} · DISTANCE ${Math.max(0,dist-dWhite).toFixed(1)}`;
+  window.__sig={p,k:kf,dist,dEnd:dWhite,Rl:Rpx,Rfull,spd,open:em,full:false,white:AW};
+  return AE;
+}
+
+let perfT=[],lastFrameMs=0;var copyVis=1,copyL2=0;const _sv=new Map();
+const setOnce=(el,prop,val)=>{const k=el.id+prop;if(_sv.get(k)!==val){_sv.set(k,val);if(prop.startsWith('--'))el.style.setProperty(prop,val);else el.style[prop]=val}};
+function frame(ms){
+  if(PERF&&lastFrameMs){perfT.push(ms-lastFrameMs);if(perfT.length>240)perfT.shift();if(perfT.length%20===0){const s2=[...perfT].sort((a,b)=>a-b);const el=document.getElementById('perf');el.hidden=false;el.textContent=`fps ${(1000/(s2.reduce((a,b)=>a+b,0)/s2.length)).toFixed(0)}  p95 ${s2[Math.floor(s2.length*.95)].toFixed(1)}ms  worst ${s2[s2.length-1].toFixed(1)}ms`}}
+  lastFrameMs=ms;
+  const t=(FREEZE?10000:ms)*PACE,y=scrollY,vh=innerHeight;
+  let i=0;for(let k=0;k<SECS.length;k++)if(y>=SECS[k].top-1)i=k;
+  const S=SECS[i],span=Math.max(1,S.h-vh),local=clamp((y-S.top)/span);
+  const stub=S.el.classList.contains('stub');const p=stub?clamp((y-S.top+vh)/(S.h+vh*.2)):local;
+  setOnce(S.el,'--p',local.toFixed(3));
+  const N=SECS[i+1];let m=0;
+  // 01 → 02 is the fall (no crossfade); later stages still blend as the next section rises
+  if(N&&N.scene!==S.scene&&!(S.id==='s01'&&NET))m=ease(clamp((y+vh-N.top)/(vh*.9)));
+  let pal=N?mixPal(PAL[S.stage],PAL[N.stage],m):PAL[S.stage];
+  let lens=0,s2main=false,st=m>.5&&N?N.stage:S.stage;
+  const inArrival=S.id==='s01';
+  if(inArrival){
+    lens=arrival(local,t);if(lens&&typeof lens==='object'){s2main=true;lens=lens.ae}
+    if(NET){if(AE>0)pal=mixPal(PAL[0],PAL[1],AE);if(AE>.9)st=1;
+      const ink=clamp((AW-.5)*4)*(1-clamp((AE-.35)*4));if(ink>0)pal={...pal,text:mix(pal.text,'#1d1b3a',ink),accent:mix(pal.accent,'#1d1b3a',ink)}} // header turns ink while the screen is light
+    // copy: line 1 leaves as the fall starts, line 2 arrives then leaves
+    const scr=local*TL.span,o1=1-sstep(clamp((scr-TL.copy.o1[0])/TL.copy.o1[1])),o2=sstep(clamp((scr-TL.copy.o2in[0])/TL.copy.o2in[1]))*(1-sstep(clamp((scr-TL.copy.o2out[0])/TL.copy.o2out[1])));copyVis=Math.max(o1,o2);
+    const l1=document.getElementById('l1');setOnce(l1,'opacity',o1.toFixed(3));setOnce(l1,'filter',o1>.999?'none':`blur(${((1-o1)*MO.fadeBlur).toFixed(2)}px)`);
+    setOnce(S.el,'--l2',o2.toFixed(3));copyL2=o2;
+  }
+  const directStage02=inArrival&&NET&&(lens>=1||s2main);
+  if((!inArrival||(directStage02&&!s2main))&&frontDirty){fctx.clearRect(0,0,W,H);frontDirty=false}
+  const RT=document.documentElement;RT.id=RT.id||'root';setOnce(RT,'--text',pal.text);setOnce(RT,'--accent',pal.accent);setOnce(RT,'background',pal.sb);
+  let pIn=p,extra=null;
+  if(S.id==='s02a'){if(SW.wordByWord)wordSpans.forEach((w,k)=>w.style.opacity=(.16+.84*clamp(local*(100/MO.paragraph.allLitAt)*wordSpans.length-k)).toFixed(3));pIn=NET?.2+.8*local:local}
+  if(S.id==='s02b'){pIn=1;const idx=Math.min(NP-1,Math.floor(local*NP));extra={tip:TIP5[idx%TIP5.length]};
+    if(idx!==reelIdx){reelIdx=idx;cardEls.forEach((c,k)=>{c.classList.toggle('on',k===idx);c.setAttribute('aria-hidden',k!==idx)});
+      document.getElementById('counter').textContent=`${C.interface.selectedWork} · ${pad2(idx+1)} / ${pad2(NP)}`;
+      if(!opened.has(idx)){opened.add(idx);track('case_view','project '+(idx+1)+(opened.size===1?' · first case_open':''))}}}
+  if(S.id!=='s02b'&&reelIdx!==-1&&(y<SECS[2].top-vh*.5||y>SECS[2].top+SECS[2].h-vh*.5)){cardEls.forEach(c=>c.classList.remove('on'));reelIdx=-1}
+  if(directStage02){backdrop(PAL[1]);SCENES[1](PAL[1],.2,t,1,null);mainKey=null}
+  else if(!inArrival||!NET){mainKey=null;
+    backdrop(pal);
+    SCENES[S.scene](pal,pIn,t,1-m,extra);
+    if(m>0){const nIn=N.id==='s02a'?(NET?.2:0):(N.el.classList.contains('stub')?clamp((y-N.top+vh)/(N.h+vh*.2)):0);SCENES[N.scene](pal,nIn,t,m,null)}
+  }
+  if(st!==curStage){curStage=st;if(!visited.has(st)){visited.add(st);track('stage_view','0'+(st+1)+' '+NAMES[st].toLowerCase())}
+    menuBtns.forEach((b,k)=>{b.classList.toggle('on',k===st);b.classList.toggle('seen',visited.has(k));b.setAttribute('aria-current',k===st?'step':'false')});
+    document.getElementById('progress').textContent=`STAGE ${st+1} OF 5 · ${visited.size}/5 VISITED`;
+    if(AC&&soundOn)oscs.forEach((o,k)=>o.frequency.setTargetAtTime(BASE[st]*[1,1.5,2.004][k],AC.currentTime,.6))}
+  requestAnimationFrame(frame);
+}
+renderEvents();requestAnimationFrame(frame);
+</script>
+</body>
+</html>

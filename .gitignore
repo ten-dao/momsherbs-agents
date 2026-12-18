@@ -1,0 +1,19 @@
+node_modules/
+.DS_Store
+tests/last-results.json
+_archive/*.tgz
+
+# Cloudflare build output and local state
+_site/
+.wrangler/
+
+# check output
+test-results/
+
+# overnight push markers
+.push-ready
+.push-last
+.push-failed
+.push-branch-ready
+.push-branch-last
+.push-branch-failed

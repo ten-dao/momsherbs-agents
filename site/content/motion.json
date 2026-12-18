@@ -1,0 +1,38 @@
+{
+  "openingHeadline": {
+    "fadeOutStart": 0.28,
+    "fadeOutLength": 0.112
+  },
+  "secondLine": {
+    "fadeInStart": 0.364,
+    "fadeInLength": 0.112,
+    "fadeOutStart": 2.7,
+    "fadeOutLength": 0.112
+  },
+  "textAppear": {
+    "duration": 1.1,
+    "lineGap": 0.12,
+    "visibleShare": 40
+  },
+  "paragraph": {
+    "scrollLength": 1.1,
+    "allLitAt": 80,
+    "wordFade": 0.25
+  },
+  "reel": {
+    "screensPerProject": 1.2,
+    "cardFade": 0.7
+  },
+  "fadeBlur": 14,
+  "switches": {
+    "textAppear": true,
+    "wordByWord": true,
+    "cameraOrbit": true,
+    "zoomPulse": true,
+    "speedStreaks": true,
+    "smoothJumps": true,
+    "caseStudyMotion": true
+  },
+  "ambientSpeed": 1,
+  "easing": "easeOutCubic"
+}

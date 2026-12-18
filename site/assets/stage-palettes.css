@@ -1,0 +1,37 @@
+/* Signal stage palettes. Written by build.mjs from content/site.json (edit the colours there or in Pages CMS).
+   Each stage section carries data-stage="01".."05"; components read only these variables. */
+[data-stage="01"]{ /* ARRIVAL */
+  --stage-bg: #3f409e;
+  --stage-text: #ffffff;
+  --stage-accent: #ffffff;
+  --stage-shader-a: #2f2f80;
+  --stage-shader-b: #1d1b3a;
+}
+[data-stage="02"]{ /* FIRST STEPS */
+  --stage-bg: #4a52b5;
+  --stage-text: #ffffff;
+  --stage-accent: #f5cbd4;
+  --stage-shader-a: #a5445c;
+  --stage-shader-b: #3962a4;
+}
+[data-stage="03"]{ /* HABIT */
+  --stage-bg: #f8e2e5;
+  --stage-text: #23214f;
+  --stage-accent: #5849b4;
+  --stage-shader-a: #f5cbd4;
+  --stage-shader-b: #9e4d97;
+}
+[data-stage="04"]{ /* STAYING */
+  --stage-bg: #123a33;
+  --stage-text: #f7f3ea;
+  --stage-accent: #e5d7a2;
+  --stage-shader-a: #245048;
+  --stage-shader-b: #000000;
+}
+[data-stage="05"]{ /* COME BACK */
+  --stage-bg: #935bbe;
+  --stage-text: #ffffff;
+  --stage-accent: #1d1b3a;
+  --stage-shader-a: #eb828d;
+  --stage-shader-b: #3f409e;
+}

@@ -1,0 +1,80 @@
+{
+  "textSizes": {
+    "openingHeadline": {
+      "smallest": 44,
+      "grow": 7,
+      "largest": 104
+    },
+    "secondLine": {
+      "smallest": 22,
+      "grow": 2.6,
+      "largest": 36
+    },
+    "stageHeadings": {
+      "smallest": 56,
+      "grow": 11,
+      "largest": 168
+    },
+    "comeBackHeading": {
+      "smallest": 64,
+      "grow": 13,
+      "largest": 200
+    },
+    "paragraph": {
+      "smallest": 30,
+      "grow": 4.4,
+      "largest": 64
+    },
+    "projectTitles": {
+      "smallest": 44,
+      "grow": 7,
+      "largest": 104
+    },
+    "metricNumbers": {
+      "smallest": 30,
+      "grow": 3.6,
+      "largest": 52
+    },
+    "bodyText": {
+      "smallest": 15,
+      "grow": 1.4,
+      "largest": 19
+    },
+    "handwrittenLinks": {
+      "smallest": 22,
+      "grow": 2.2,
+      "largest": 30
+    }
+  },
+  "labelSizes": {
+    "logo": 18,
+    "logoSecondPart": 20,
+    "soundButton": 12,
+    "stageMenu": 11,
+    "progress": 11,
+    "journeyButton": 11,
+    "readouts": 11,
+    "scrollHint": 11,
+    "eyebrows": 12,
+    "reelCounter": 12,
+    "chips": 11,
+    "metricLabels": 11,
+    "networkLabels": 11,
+    "journeyPanel": 12
+  },
+  "network": {
+    "nodeColour": "#e3e5f8",
+    "linkColour": "#ffffff",
+    "yourNodeColour": "#ffffff",
+    "speedStreaks": "#ffffff",
+    "zoomWarmColour": "#f4bdb8",
+    "largestNode": 5.6,
+    "thinnestLink": 1.2,
+    "thickestLink": 2.8,
+    "linkBrightness": 0.85
+  },
+  "journeyPanel": {
+    "background": "#0f0e22",
+    "text": "#ffffff"
+  }
+}

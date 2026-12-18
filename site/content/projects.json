@@ -1,0 +1,166 @@
+{
+  "lenses": [
+    { "id": "architecture", "label": "Architecture" },
+    { "id": "web-growth", "label": "Web & growth" },
+    { "id": "evaluation", "label": "Evaluation" },
+    { "id": "analytics", "label": "Analytics" }
+  ],
+  "projects": [
+    {
+      "slug": "project-01",
+      "placeholder": true,
+      "title": "Project one title",
+      "oneLiner": "One sentence: the system you built and the decision it made possible.",
+      "lenses": ["architecture", "analytics"],
+      "role": "Your role",
+      "timeline": "Year · duration",
+      "stack": ["Tool", "Tool", "Tool"],
+      "map": { "x": 18, "y": 30 },
+      "metrics": [
+        { "label": "Outcome metric", "value": "00%", "note": "What changed, measured how" },
+        { "label": "Second metric", "value": "0.0×", "note": "Baseline → result" },
+        { "label": "Scale", "value": "000k", "note": "Rows, users, events…" }
+      ],
+      "problem": "Who had the problem, what it was costing them, and why it was hard. Two or three sentences.",
+      "approach": "What you did first, what you tried, and the key choice you made (and why). Name the trade-off.",
+      "system": {
+        "caption": "How data moves from where it starts to the decision it informs.",
+        "nodes": [
+          { "label": "Sources", "detail": "Where the data starts" },
+          { "label": "Ingest", "detail": "How it is collected and cleaned" },
+          { "label": "Model", "detail": "Warehouse, tables, logic" },
+          { "label": "Activate", "detail": "Dashboard, message, report" },
+          { "label": "Decision", "detail": "What someone did differently" }
+        ]
+      },
+      "outcome": "The result in plain language, with the number. Compare against a baseline.",
+      "decision": "The specific decision or change that happened because of this work.",
+      "ethics": "Consent, privacy, access, evals or guardrails you put in place. Delete this section if it does not apply.",
+      "links": [{ "label": "Live demo", "href": "#" }, { "label": "Code", "href": "#" }]
+    },
+    {
+      "slug": "project-02",
+      "placeholder": true,
+      "title": "Project two title",
+      "oneLiner": "One sentence: the system you built and the decision it made possible.",
+      "lenses": ["web-growth"],
+      "role": "Your role",
+      "timeline": "Year · duration",
+      "stack": ["Tool", "Tool"],
+      "map": { "x": 46, "y": 18 },
+      "metrics": [
+        { "label": "Conversion", "value": "+0.0pt", "note": "Experiment result" },
+        { "label": "Cycle time", "value": "−00%", "note": "Before → after" }
+      ],
+      "problem": "Who had the problem, what it was costing them, and why it was hard.",
+      "approach": "What you did first, what you tried, and the key choice you made.",
+      "system": {
+        "caption": "From visit to pipeline: where the experience sits and what it measures.",
+        "nodes": [
+          { "label": "Visit", "detail": "Traffic source" },
+          { "label": "Experience", "detail": "Page, chat, personalization" },
+          { "label": "Measure", "detail": "Events and experiment" },
+          { "label": "CRM", "detail": "Lead routing" },
+          { "label": "Pipeline", "detail": "Opportunity created" }
+        ]
+      },
+      "outcome": "The result in plain language, with the number.",
+      "decision": "What the team kept, changed or rolled out because of it.",
+      "ethics": "AI guardrails, evals, consent or accessibility choices.",
+      "links": [{ "label": "Live demo", "href": "#" }]
+    },
+    {
+      "slug": "project-03",
+      "placeholder": true,
+      "title": "Project three title",
+      "oneLiner": "One sentence: the system you built and the decision it made possible.",
+      "lenses": ["evaluation", "analytics"],
+      "role": "Your role",
+      "timeline": "Year · duration",
+      "stack": ["Tool", "Tool", "Tool"],
+      "map": { "x": 72, "y": 42 },
+      "metrics": [
+        { "label": "Data quality", "value": "00%", "note": "Records passing checks" },
+        { "label": "Reporting time", "value": "−00h", "note": "Per month" }
+      ],
+      "problem": "Who had the problem, what it was costing them, and why it was hard.",
+      "approach": "What you did first, what you tried, and the key choice you made.",
+      "system": {
+        "caption": "From survey or program record to the change a team made.",
+        "nodes": [
+          { "label": "Collect", "detail": "Surveys, intake, case records" },
+          { "label": "Check", "detail": "Quality rules" },
+          { "label": "Analyze", "detail": "Quantitative and qualitative" },
+          { "label": "Report", "detail": "Report card, funder report" },
+          { "label": "Improve", "detail": "Program change (CQI)" }
+        ]
+      },
+      "outcome": "The result in plain language, with the number.",
+      "decision": "The program or process change that followed.",
+      "ethics": "Consent, minors' data, language access (EN/ES), AI use limits.",
+      "links": []
+    },
+    {
+      "slug": "project-04",
+      "placeholder": true,
+      "title": "Project four title",
+      "oneLiner": "One sentence: the system you built and the decision it made possible.",
+      "lenses": ["architecture", "web-growth"],
+      "role": "Your role",
+      "timeline": "Year · duration",
+      "stack": ["Tool", "Tool"],
+      "map": { "x": 30, "y": 70 },
+      "metrics": [
+        { "label": "Time to value", "value": "00d", "note": "Kickoff → live" },
+        { "label": "Integrations", "value": "0", "note": "Systems connected" }
+      ],
+      "problem": "Who had the problem, what it was costing them, and why it was hard.",
+      "approach": "What you did first, what you tried, and the key choice you made.",
+      "system": {
+        "caption": "How the platforms connect and where each event goes.",
+        "nodes": [
+          { "label": "App / SDK", "detail": "Events captured" },
+          { "label": "API", "detail": "Server-side sync" },
+          { "label": "Platform", "detail": "Segments, journeys" },
+          { "label": "Channels", "detail": "Email, push, in-app" },
+          { "label": "KPI", "detail": "Retention, revenue" }
+        ]
+      },
+      "outcome": "The result in plain language, with the number.",
+      "decision": "What the client or team did next.",
+      "ethics": "Security, compliance and data-minimization choices.",
+      "links": []
+    },
+    {
+      "slug": "project-05",
+      "placeholder": true,
+      "title": "Project five title",
+      "oneLiner": "One sentence: the system you built and the decision it made possible.",
+      "lenses": ["analytics", "evaluation"],
+      "role": "Your role",
+      "timeline": "Year · duration",
+      "stack": ["Tool", "Tool"],
+      "map": { "x": 82, "y": 76 },
+      "metrics": [
+        { "label": "Outcome metric", "value": "00%", "note": "What changed" },
+        { "label": "Queries / models", "value": "00", "note": "Built and documented" }
+      ],
+      "problem": "Who had the problem, what it was costing them, and why it was hard.",
+      "approach": "What you did first, what you tried, and the key choice you made.",
+      "system": {
+        "caption": "From raw events to the metric leadership watches.",
+        "nodes": [
+          { "label": "Events", "detail": "Raw tables" },
+          { "label": "Transform", "detail": "SQL models" },
+          { "label": "Metrics", "detail": "Definitions" },
+          { "label": "Dashboard", "detail": "Who looks, how often" },
+          { "label": "Decision", "detail": "What changed" }
+        ]
+      },
+      "outcome": "The result in plain language, with the number.",
+      "decision": "The decision it informed.",
+      "ethics": "Privacy and access choices.",
+      "links": []
+    }
+  ]
+}

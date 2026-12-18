@@ -1,0 +1,125 @@
+# Deploys the site to Cloudflare Workers.
+# Push to main (including saves from Pages CMS): build and check, then deploy production.
+# A failed check stops the deploy; the live site keeps its last good version.
+# Pull request: build, deploy a Workers Preview, and comment its URL on the PR.
+# Needs repository secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID.
+name: Deploy site to Cloudflare
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  WRANGLER_VERSION: 4.173.1
+
+jobs:
+  build:
+    name: Build and check the pages
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # full history, so the provenance check sees every commit message
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Provenance check (banned terms in files and commit messages)
+        run: npm run provenance
+      - name: Build the pages from the content files and assemble the public site
+        run: scripts/assemble.sh
+      - name: Broken links
+        run: npm run check:links
+      - run: npx playwright install --with-deps chromium
+      - name: Accessibility (axe, WCAG 2.2 AA) and script errors on every page
+        run: npm run check:site
+      - uses: actions/upload-artifact@v7
+        with:
+          name: site
+          path: _site/
+          retention-days: 7
+
+  preview:
+    name: Deploy preview
+    needs: build
+    # Secrets are not available to PRs from forks; skip instead of failing.
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      deployments: write
+      pull-requests: write
+    environment:
+      name: preview
+      url: ${{ steps.deploy.outputs.preview-url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: site
+          path: _site/
+      - name: Deploy Workers Preview
+        id: deploy
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: ${{ env.WRANGLER_VERSION }}
+          command: preview --name pr-${{ github.event.pull_request.number }} --message "${{ github.event.pull_request.head.sha }}"
+          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
+      - name: Comment preview URL on the PR
+        uses: actions/github-script@v9
+        env:
+          PREVIEW_URL: ${{ steps.deploy.outputs.preview-url }}
+          DEPLOYMENT_URL: ${{ steps.deploy.outputs.preview-deployment-url }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        with:
+          script: |
+            const marker = '<!-- portfolio-preview -->';
+            const body = [
+              marker,
+              `**Preview:** ${process.env.PREVIEW_URL}`,
+              `This commit (\`${process.env.SHA.slice(0, 7)}\`): ${process.env.DEPLOYMENT_URL}`,
+            ].join('\n');
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+            const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number });
+            const existing = comments.find((c) => c.body?.includes(marker));
+            if (existing) await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
+            else await github.rest.issues.createComment({ owner, repo, issue_number, body });
+
+  production:
+    name: Deploy production
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ steps.deploy.outputs.deployment-url }}
+    concurrency:
+      group: production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: site
+          path: _site/
+      - name: Deploy to Cloudflare
+        id: deploy
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: ${{ env.WRANGLER_VERSION }}
+          command: deploy

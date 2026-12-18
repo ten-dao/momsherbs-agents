@@ -1,0 +1,18 @@
+{
+  "ease": {
+    "arrive": [0.22, 1, 0.36, 1],
+    "shift": [0.85, 0, 0.15, 1],
+    "hover": [0.35, 0, 0, 1]
+  },
+  "durationMs": { "instant": 120, "micro": 200, "ui": 400, "reveal": 800, "headline": 1100, "scene": 1800 },
+  "staggerMs": { "item": 60, "word": 70, "maxItemsPerGroup": 6 },
+  "arrive": { "distancePx": 32, "distancePxMobile": 16, "threshold": 0.15, "once": true },
+  "headline": { "blurPx": 14, "riseEm": 0.18 },
+  "dust": { "dxPx": [30, 150], "dyPx": [-180, -40], "rotDeg": [-35, 35], "delayMs": [0, 450], "holdMs": 1400, "swapMs": 1000, "mobileScale": 0.5 },
+  "resolve": { "scrambleMs": 600, "countMs": 900, "ease": "easeOutCubic" },
+  "assemble": { "pinViewports": [2, 3], "fadeWindow": 0.08 },
+  "signal": { "pointerLerp": 0.08, "maxPixelRatio": 2, "degradeFrameMs": 20, "jsBudgetKB": 300 },
+  "scroll": { "native": true, "lenisOptional": { "lerp": 0.11, "wheelMultiplier": 0.9 } },
+  "reducedMotion": { "pace": 0.4, "revealMs": 200, "distancePx": 0, "skip": ["dust", "scramble"] },
+  "breakpointMobilePx": 760
+}

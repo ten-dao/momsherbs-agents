@@ -1,0 +1,113 @@
+{
+  "page": {
+    "title": "MomsHerbs agents"
+  },
+  "brand": {
+    "first": "MomsHerbs",
+    "second": "agents"
+  },
+  "opening": {
+    "headline": "Digital Marketing | Technologist",
+    "intro": "Expanding your value across the web.",
+    "secondLine": "Scroll to learn more.."
+  },
+  "firstSteps": {
+    "words": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris."
+  },
+  "habit": {
+    "heading": "Consectetur.",
+    "text": "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore."
+  },
+  "staying": {
+    "heading": "Sed do eiusmod.",
+    "text": "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia."
+  },
+  "comeBack": {
+    "heading": "Tempor.",
+    "text": "Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit.",
+    "contactLabel": "Get in touch",
+    "contactLink": "#"
+  },
+  "stages": [
+    {
+      "name": "ARRIVAL",
+      "background": "#3f409e",
+      "text": "#ffffff",
+      "accent": "#ffffff",
+      "shaderA": "#2f2f80",
+      "shaderB": "#1d1b3a"
+    },
+    {
+      "name": "FIRST STEPS",
+      "background": "#4a52b5",
+      "text": "#ffffff",
+      "accent": "#f5cbd4",
+      "shaderA": "#a5445c",
+      "shaderB": "#3962a4"
+    },
+    {
+      "name": "HABIT",
+      "background": "#f8e2e5",
+      "text": "#23214f",
+      "accent": "#5849b4",
+      "shaderA": "#f5cbd4",
+      "shaderB": "#9e4d97"
+    },
+    {
+      "name": "STAYING",
+      "background": "#123a33",
+      "text": "#f7f3ea",
+      "accent": "#e5d7a2",
+      "shaderA": "#245048",
+      "shaderB": "#000000"
+    },
+    {
+      "name": "COME BACK",
+      "background": "#935bbe",
+      "text": "#ffffff",
+      "accent": "#1d1b3a",
+      "shaderA": "#eb828d",
+      "shaderB": "#3f409e"
+    }
+  ],
+  "networkLabels": [
+    "Google Search",
+    "Google Ads",
+    "Meta Ads",
+    "TikTok",
+    "LinkedIn",
+    "X",
+    "YouTube",
+    "Podcast",
+    "QR code",
+    "Affiliate · ShareASale",
+    "Email",
+    "SMS · Attentive",
+    "SMS · Postscript",
+    "Push",
+    "In-app",
+    "Direct",
+    "Shopify",
+    "Recharge",
+    "Rebuy",
+    "Consentmo",
+    "Weglot",
+    "Marketo",
+    "Salesforce",
+    "Braze",
+    "GA4",
+    "Meta pixel",
+    "TikTok pixel"
+  ],
+  "interface": {
+    "soundOff": "Sound off · tap to turn on",
+    "soundOn": "Sound on · tap to turn off",
+    "scrollHint": "SCROLL",
+    "selectedWork": "SELECTED WORK",
+    "openCaseStudy": "Open the case study",
+    "journeyButton": "YOUR JOURNEY ↑",
+    "journeyTitle": "Your journey so far",
+    "journeyNote": "Built in this browser from what you do here. Never sent anywhere.",
+    "journeyClear": "Clear and start over"
+  }
+}

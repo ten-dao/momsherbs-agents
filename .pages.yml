@@ -1,0 +1,462 @@
+# Pages CMS (https://pagescms.org): forms for editing the site's content without touching code.
+# Saving commits to main; the Cloudflare deploy (.github/workflows/deploy.yml) rebuilds the pages from these files.
+# Every key in the two JSON files is described below, because Pages CMS only keeps the keys its forms describe.
+
+components:
+  colour:
+    type: string
+    required: true
+    pattern: { regex: '^#[0-9a-fA-F]{6}$', message: 'Use a hex colour such as #3f409e (6 digits after the #).' }
+    description: A hex colour such as #3f409e (6 digits after the #).
+
+content:
+  - name: site
+    label: Site words, stages and colours
+    type: file
+    path: site/content/site.json
+    fields:
+      - name: page
+        label: Browser tab and search results
+        type: object
+        fields:
+          - { name: title, label: Page title, type: string, required: true, description: Shown in the browser tab. }
+          - { name: description, label: Page description, type: text, description: Shown under the link in search results and link previews. }
+
+      - name: brand
+        label: Logo text (top left)
+        type: object
+        fields:
+          - { name: first, label: First part, type: string, description: "Shown upright, e.g. lorem" }
+          - { name: second, label: Second part, type: string, description: "Shown in italics right after the first part, e.g. ipsum" }
+
+      - name: opening
+        label: 01 Arrival (the opening screen)
+        type: object
+        fields:
+          - { name: headline, label: Headline, type: string, required: true, description: "Type | where the line should break, e.g. Digital Marketing | Technologist. Without a |, it wraps by itself." }
+          - { name: intro, label: Intro line, type: text, description: The smaller line under the headline. }
+          - { name: secondLine, label: Second line, type: text, description: Appears in place of the headline as the camera starts to move. }
+
+      - name: firstSteps
+        label: 02 First steps (the paragraph that lights up word by word)
+        type: object
+        fields:
+          - { name: words, label: Paragraph, type: text, required: true, description: "Plain text. Each word lights up in turn as you scroll, so about 25-40 words reads best." }
+
+      - name: habit
+        label: 03 Habit
+        type: object
+        fields:
+          - { name: heading, label: Heading, type: string }
+          - { name: text, label: Text, type: text }
+
+      - name: staying
+        label: 04 Staying
+        type: object
+        fields:
+          - { name: heading, label: Heading, type: string }
+          - { name: text, label: Text, type: text }
+
+      - name: comeBack
+        label: 05 Come back
+        type: object
+        fields:
+          - { name: heading, label: Heading, type: string }
+          - { name: text, label: Text, type: text }
+          - { name: contactLabel, label: Contact link text, type: string }
+          - { name: contactLink, label: Contact link address, type: string, description: "For example mailto:you@example.com or a full https:// address. Leave as # to keep it inactive." }
+
+      - name: stages
+        label: The five stages (names and colours)
+        description: "In order: 01 Arrival, 02 First steps, 03 Habit, 04 Staying, 05 Come back. There must be exactly five."
+        type: object
+        list: { min: 5, max: 5 }
+        fields:
+          - { name: name, label: Name, type: string, required: true, description: Shown in the stage menu and above each stage's heading. Capitals match the current look. }
+          - { name: background, label: Background, component: colour }
+          - { name: text, label: Text colour, component: colour }
+          - { name: accent, label: Accent, component: colour, description: "Links and highlights. A hex colour such as #3f409e." }
+          - { name: shaderA, label: Backdrop colour A, component: colour, description: "First colour of the moving backdrop. A hex colour such as #3f409e." }
+          - { name: shaderB, label: Backdrop colour B, component: colour, description: "Second colour of the moving backdrop. A hex colour such as #3f409e." }
+
+      - name: networkLabels
+        label: Network labels (channels and tools shown on stage 01)
+        description: Each label sits on one node of the network. Channels and tools are never linked to each other.
+        type: string
+        list: { min: 1 }
+
+      - name: interface
+        label: Small interface wording
+        type: object
+        fields:
+          - { name: soundOff, label: Sound button (off), type: string }
+          - { name: soundOn, label: Sound button (on), type: string }
+          - { name: scrollHint, label: Scroll hint, type: string }
+          - { name: selectedWork, label: Project reel heading, type: string, description: "The counter after it (01 / 05) is added automatically." }
+          - { name: openCaseStudy, label: Project reel link text, type: string }
+          - { name: journeyButton, label: Journey button, type: string }
+          - { name: journeyTitle, label: Journey panel title, type: string }
+          - { name: journeyNote, label: Journey panel note, type: text }
+          - { name: journeyClear, label: Journey panel clear button, type: string }
+
+  - name: style
+    label: Sizes and colours
+    type: file
+    path: site/content/style.json
+    fields:
+      - name: textSizes
+        label: Text sizes (large text)
+        description: "Large text scales with the screen: it never goes below Smallest or above Largest, and in between it is Grows × 1% of the screen width. Set Smallest and Largest the same for a fixed size."
+        type: object
+        fields:
+          - name: openingHeadline
+            label: 01 headline
+            description: "Bigger sizes can run into your node again."
+            type: object
+            fields:
+              - { name: smallest, label: Smallest (px), type: number, required: true, options: { min: 12, max: 400 } }
+              - { name: grow, label: Grows with screen width (% of width), type: number, required: true, options: { min: 0, max: 40 } }
+              - { name: largest, label: Largest (px), type: number, required: true, options: { min: 12, max: 400 } }
+          - name: secondLine
+            label: 01 second line
+            description: "The line that replaces the headline as the camera starts to move."
+            type: object
+            fields:
+              - { name: smallest, label: Smallest (px), type: number, required: true, options: { min: 12, max: 400 } }
+              - { name: grow, label: Grows with screen width (% of width), type: number, required: true, options: { min: 0, max: 40 } }
+              - { name: largest, label: Largest (px), type: number, required: true, options: { min: 12, max: 400 } }
+          - name: stageHeadings
+            label: 03 and 04 headings
+            description: ""
+            type: object
+            fields:
+              - { name: smallest, label: Smallest (px), type: number, required: true, options: { min: 12, max: 400 } }
+              - { name: grow, label: Grows with screen width (% of width), type: number, required: true, options: { min: 0, max: 40 } }
+              - { name: largest, label: Largest (px), type: number, required: true, options: { min: 12, max: 400 } }
+          - name: comeBackHeading
+            label: 05 heading
+            description: ""
+            type: object
+            fields:
+              - { name: smallest, label: Smallest (px), type: number, required: true, options: { min: 12, max: 400 } }
+              - { name: grow, label: Grows with screen width (% of width), type: number, required: true, options: { min: 0, max: 40 } }
+              - { name: largest, label: Largest (px), type: number, required: true, options: { min: 12, max: 400 } }
+          - name: paragraph
+            label: 02 paragraph (lights up word by word)
+            description: ""
+            type: object
+            fields:
+              - { name: smallest, label: Smallest (px), type: number, required: true, options: { min: 12, max: 400 } }
+              - { name: grow, label: Grows with screen width (% of width), type: number, required: true, options: { min: 0, max: 40 } }
+              - { name: largest, label: Largest (px), type: number, required: true, options: { min: 12, max: 400 } }
+          - name: projectTitles
+            label: Project titles (reel)
+            description: ""
+            type: object
+            fields:
+              - { name: smallest, label: Smallest (px), type: number, required: true, options: { min: 12, max: 400 } }
+              - { name: grow, label: Grows with screen width (% of width), type: number, required: true, options: { min: 0, max: 40 } }
+              - { name: largest, label: Largest (px), type: number, required: true, options: { min: 12, max: 400 } }
+          - name: metricNumbers
+            label: Metric numbers (reel)
+            description: ""
+            type: object
+            fields:
+              - { name: smallest, label: Smallest (px), type: number, required: true, options: { min: 12, max: 400 } }
+              - { name: grow, label: Grows with screen width (% of width), type: number, required: true, options: { min: 0, max: 40 } }
+              - { name: largest, label: Largest (px), type: number, required: true, options: { min: 12, max: 400 } }
+          - name: bodyText
+            label: Body text
+            description: "The intro line and the smaller text under headings and project titles."
+            type: object
+            fields:
+              - { name: smallest, label: Smallest (px), type: number, required: true, options: { min: 12, max: 400 } }
+              - { name: grow, label: Grows with screen width (% of width), type: number, required: true, options: { min: 0, max: 40 } }
+              - { name: largest, label: Largest (px), type: number, required: true, options: { min: 12, max: 400 } }
+          - name: handwrittenLinks
+            label: Handwritten links
+            description: "Open the case study, Get in touch."
+            type: object
+            fields:
+              - { name: smallest, label: Smallest (px), type: number, required: true, options: { min: 12, max: 400 } }
+              - { name: grow, label: Grows with screen width (% of width), type: number, required: true, options: { min: 0, max: 40 } }
+              - { name: largest, label: Largest (px), type: number, required: true, options: { min: 12, max: 400 } }
+
+      - name: labelSizes
+        label: Text sizes (small labels, px)
+        type: object
+        fields:
+          - { name: logo, label: "Logo, first part", type: number, required: true, options: { min: 9, max: 40 } }
+          - { name: logoSecondPart, label: "Logo, second part (italic)", type: number, required: true, options: { min: 9, max: 40 } }
+          - { name: soundButton, label: "Sound button", type: number, required: true, options: { min: 9, max: 40 } }
+          - { name: stageMenu, label: "Stage menu", type: number, required: true, options: { min: 9, max: 40 } }
+          - { name: progress, label: "Progress (stage x of 5)", type: number, required: true, options: { min: 9, max: 40 } }
+          - { name: journeyButton, label: "Journey button", type: number, required: true, options: { min: 9, max: 40 } }
+          - { name: readouts, label: "Readouts (acquired via, time, device)", type: number, required: true, options: { min: 9, max: 40 } }
+          - { name: scrollHint, label: "Scroll hint", type: number, required: true, options: { min: 9, max: 40 } }
+          - { name: eyebrows, label: "Stage labels above headings", type: number, required: true, options: { min: 9, max: 40 } }
+          - { name: reelCounter, label: "Reel counter", type: number, required: true, options: { min: 9, max: 40 } }
+          - { name: chips, label: "Lens chips (reel)", type: number, required: true, options: { min: 9, max: 40 } }
+          - { name: metricLabels, label: "Metric labels (reel)", type: number, required: true, options: { min: 9, max: 40 } }
+          - { name: networkLabels, label: "Network labels", type: number, required: true, options: { min: 9, max: 40 } }
+          - { name: journeyPanel, label: "Journey panel text", type: number, required: true, options: { min: 9, max: 40 } }
+
+      - name: textColours
+        label: Text colours
+        description: "The build checks each colour against all five stage backgrounds (4.5:1 for small text, 3:1 for large). Leave a colour empty to follow the stage's own colours (set under Site words, stages and colours). A colour set here applies in every stage. Use a hex colour such as #3f409e."
+        type: object
+        fields:
+          - { name: openingHeadline, label: "01 headline", type: string, pattern: { regex: '^(#[0-9a-fA-F]{6})?$', message: 'Leave empty or use a hex colour such as #3f409e.' } }
+          - { name: secondLine, label: "01 second line", type: string, pattern: { regex: '^(#[0-9a-fA-F]{6})?$', message: 'Leave empty or use a hex colour such as #3f409e.' } }
+          - { name: stageHeadings, label: "03, 04 and 05 headings", type: string, pattern: { regex: '^(#[0-9a-fA-F]{6})?$', message: 'Leave empty or use a hex colour such as #3f409e.' } }
+          - { name: paragraph, label: "02 paragraph", type: string, pattern: { regex: '^(#[0-9a-fA-F]{6})?$', message: 'Leave empty or use a hex colour such as #3f409e.' } }
+          - { name: bodyText, label: "Body text", type: string, pattern: { regex: '^(#[0-9a-fA-F]{6})?$', message: 'Leave empty or use a hex colour such as #3f409e.' } }
+          - { name: projectTitles, label: "Project titles", type: string, pattern: { regex: '^(#[0-9a-fA-F]{6})?$', message: 'Leave empty or use a hex colour such as #3f409e.' } }
+          - { name: metricNumbers, label: "Metric numbers", type: string, pattern: { regex: '^(#[0-9a-fA-F]{6})?$', message: 'Leave empty or use a hex colour such as #3f409e.' } }
+          - { name: handwrittenLinks, label: "Handwritten links (normally the stage accent)", type: string, pattern: { regex: '^(#[0-9a-fA-F]{6})?$', message: 'Leave empty or use a hex colour such as #3f409e.' } }
+          - { name: logo, label: "Logo", type: string, pattern: { regex: '^(#[0-9a-fA-F]{6})?$', message: 'Leave empty or use a hex colour such as #3f409e.' } }
+          - { name: soundButton, label: "Sound button", type: string, pattern: { regex: '^(#[0-9a-fA-F]{6})?$', message: 'Leave empty or use a hex colour such as #3f409e.' } }
+          - { name: stageMenu, label: "Stage menu", type: string, pattern: { regex: '^(#[0-9a-fA-F]{6})?$', message: 'Leave empty or use a hex colour such as #3f409e.' } }
+          - { name: progress, label: "Progress", type: string, pattern: { regex: '^(#[0-9a-fA-F]{6})?$', message: 'Leave empty or use a hex colour such as #3f409e.' } }
+          - { name: journeyButton, label: "Journey button", type: string, pattern: { regex: '^(#[0-9a-fA-F]{6})?$', message: 'Leave empty or use a hex colour such as #3f409e.' } }
+          - { name: readouts, label: "Readouts", type: string, pattern: { regex: '^(#[0-9a-fA-F]{6})?$', message: 'Leave empty or use a hex colour such as #3f409e.' } }
+          - { name: scrollHint, label: "Scroll hint", type: string, pattern: { regex: '^(#[0-9a-fA-F]{6})?$', message: 'Leave empty or use a hex colour such as #3f409e.' } }
+          - { name: eyebrows, label: "Stage labels above headings", type: string, pattern: { regex: '^(#[0-9a-fA-F]{6})?$', message: 'Leave empty or use a hex colour such as #3f409e.' } }
+          - { name: reelCounter, label: "Reel counter", type: string, pattern: { regex: '^(#[0-9a-fA-F]{6})?$', message: 'Leave empty or use a hex colour such as #3f409e.' } }
+          - { name: chips, label: "Lens chips", type: string, pattern: { regex: '^(#[0-9a-fA-F]{6})?$', message: 'Leave empty or use a hex colour such as #3f409e.' } }
+          - { name: metricLabels, label: "Metric labels", type: string, pattern: { regex: '^(#[0-9a-fA-F]{6})?$', message: 'Leave empty or use a hex colour such as #3f409e.' } }
+          - { name: networkLabels, label: "Network labels", type: string, pattern: { regex: '^(#[0-9a-fA-F]{6})?$', message: 'Leave empty or use a hex colour such as #3f409e.' } }
+
+      - name: network
+        label: Network (stage 01)
+        type: object
+        fields:
+          - { name: nodeColour, label: Node colour, component: colour, description: "The small nodes. A hex colour such as #e3e5f8." }
+          - { name: linkColour, label: Link colour, component: colour, description: "The lines between nodes, and to your pointer. A hex colour such as #ffffff." }
+          - { name: yourNodeColour, label: Your node and its look-alikes, component: colour, description: "Its bright core and glow. A hex colour such as #ffffff." }
+          - { name: speedStreaks, label: Speed streaks, component: colour, description: "The streaks that show when you scroll fast into stage 02. A hex colour such as #ffffff." }
+          - { name: zoomWarmColour, label: Warm colour of the zoom into stage 02, component: colour, description: "Your node's glow warms to this as the camera falls in. A hex colour such as #f4bdb8." }
+          - { name: largestNode, label: Largest small node (px radius), type: number, required: true, options: { min: 0.1, max: 50 }, description: Nearer nodes are drawn bigger up to this size. Keep it below your node's size so yours stays the biggest. }
+          - { name: thinnestLink, label: Thinnest link (px), type: number, required: true, options: { min: 0.1, max: 20 }, description: Far-away links. }
+          - { name: thickestLink, label: Thickest link (px), type: number, required: true, options: { min: 0.1, max: 20 }, description: Nearby links. }
+          - { name: linkBrightness, label: Link brightness (0 to 1), type: number, required: true, options: { min: 0.01, max: 1 } }
+
+      - name: journeyPanel
+        label: Journey panel (opens from YOUR JOURNEY)
+        type: object
+        fields:
+          - { name: background, label: Background, component: colour }
+          - { name: text, label: Text, component: colour }
+
+  - name: motion
+    label: Text transitions
+    type: file
+    path: site/content/motion.json
+    fields:
+      - name: openingHeadline
+        label: 01 headline fading away (measured in screens of scrolling)
+        description: "0.1 screens = scrolling a tenth of the window's height. The camera's orbit starts at 0.39 screens and the zoom into stage 02 at 2.76."
+        type: object
+        fields:
+          - { name: fadeOutStart, label: Starts fading after (screens), type: number, required: true, options: { min: 0, max: 2.7 } }
+          - { name: fadeOutLength, label: Fade lasts (screens), type: number, required: true, options: { min: 0.01, max: 2 }, description: Smaller is quicker. }
+      - name: secondLine
+        label: 01 second line (screens of scrolling)
+        description: "It should finish fading out before the zoom into stage 02 starts at 2.76 screens."
+        type: object
+        fields:
+          - { name: fadeInStart, label: Starts fading in at (screens), type: number, required: true, options: { min: 0, max: 2.7 } }
+          - { name: fadeInLength, label: Fade in lasts (screens), type: number, required: true, options: { min: 0.01, max: 2 } }
+          - { name: fadeOutStart, label: Starts fading out at (screens), type: number, required: true, options: { min: 0, max: 3.5 } }
+          - { name: fadeOutLength, label: Fade out lasts (screens), type: number, required: true, options: { min: 0.01, max: 2 } }
+      - name: textAppear
+        label: Text appearing (opening text on load; 03, 04 and 05 as you reach them)
+        type: object
+        fields:
+          - { name: duration, label: Takes (seconds), type: number, required: true, options: { min: 0, max: 10 } }
+          - { name: lineGap, label: Gap between lines (seconds), type: number, required: true, options: { min: 0, max: 5 }, description: The text under a heading starts this much later. }
+          - { name: visibleShare, label: Starts once this much is on screen (%), type: number, required: true, options: { min: 1, max: 100 } }
+      - name: paragraph
+        label: 02 paragraph lighting up word by word
+        type: object
+        fields:
+          - { name: scrollLength, label: Scrolling it takes (screens), type: number, required: true, options: { min: 0.2, max: 10 }, description: More screens = the words light up more slowly. }
+          - { name: allLitAt, label: All words lit by (% of the way through), type: number, required: true, options: { min: 10, max: 100 } }
+          - { name: wordFade, label: Each word fades in over (seconds), type: number, required: true, options: { min: 0, max: 5 } }
+      - name: reel
+        label: Project reel
+        type: object
+        fields:
+          - { name: screensPerProject, label: Scrolling per project (screens), type: number, required: true, options: { min: 0.3, max: 5 } }
+          - { name: cardFade, label: Cards cross-fade over (seconds), type: number, required: true, options: { min: 0, max: 5 } }
+      - { name: fadeBlur, label: Blur while text fades (px), type: number, required: true, options: { min: 0, max: 60 }, description: "Used by every text fade: the headline, text appearing and the reel cards. 0 = no blur." }
+      - name: switches
+        label: Animations on or off
+        description: "Off shows each one's end state with no motion. Readers who ask their device for reduced motion get the calm version whatever is set here."
+        type: object
+        fields:
+          - { name: textAppear, label: Text rising into view, type: boolean }
+          - { name: wordByWord, label: 02 paragraph lighting up word by word, type: boolean, description: Off shows every word lit. }
+          - { name: cameraOrbit, label: Camera orbit around your node (stage 01), type: boolean }
+          - { name: zoomPulse, label: Zoom pulse while scrolling fast, type: boolean }
+          - { name: speedStreaks, label: Speed streaks while scrolling fast, type: boolean }
+          - { name: smoothJumps, label: Smooth scrolling when the stage menu is used, type: boolean }
+          - { name: caseStudyMotion, label: Motion on the case-study pages, type: boolean, description: Off gives them the reduced-motion version. }
+      - { name: ambientSpeed, label: Backdrop and network drift speed (× normal), type: number, required: true, options: { min: 0, max: 2 }, description: "1 is normal, 0 holds still." }
+      - name: easing
+        label: Easing for text and card fades
+        type: select
+        required: true
+        options:
+          values:
+            - { value: easeOutCubic, label: "Ease out (gentle, current)" }
+            - { value: easeOutQuart, label: "Ease out, stronger" }
+            - { value: easeOutExpo, label: "Ease out, very quick start" }
+            - { value: easeInOutCubic, label: Ease in and out }
+            - { value: linear, label: Linear }
+
+  - name: type
+    label: Fonts and line heights
+    type: file
+    path: site/content/type.json
+    description: "Only installed fonts can be chosen; adding one is a code change. A weight must exist for the chosen font: Archivo has 300, 400 and 500; the others have 400 only."
+    fields:
+      - name: fonts
+        label: Fonts
+        type: object
+        fields:
+          - name: display
+            label: "Headings, paragraph, titles and numbers"
+            type: select
+            required: true
+            options:
+              values:
+                - { value: gilda-display, label: Gilda Display }
+                - { value: archivo, label: Archivo }
+                - { value: annie-use-your-telescope, label: Annie Use Your Telescope }
+                - { value: story-script, label: Story Script }
+          - name: interface
+            label: "Interface text and labels"
+            type: select
+            required: true
+            options:
+              values:
+                - { value: gilda-display, label: Gilda Display }
+                - { value: archivo, label: Archivo }
+                - { value: annie-use-your-telescope, label: Annie Use Your Telescope }
+                - { value: story-script, label: Story Script }
+          - name: handwritten
+            label: "Handwritten links"
+            type: select
+            required: true
+            options:
+              values:
+                - { value: gilda-display, label: Gilda Display }
+                - { value: archivo, label: Archivo }
+                - { value: annie-use-your-telescope, label: Annie Use Your Telescope }
+                - { value: story-script, label: Story Script }
+          - name: logoScript
+            label: "Logo, second part"
+            type: select
+            required: true
+            options:
+              values:
+                - { value: gilda-display, label: Gilda Display }
+                - { value: archivo, label: Archivo }
+                - { value: annie-use-your-telescope, label: Annie Use Your Telescope }
+                - { value: story-script, label: Story Script }
+      - name: weights
+        label: Weights
+        type: object
+        fields:
+          - { name: display, label: Headings, type: number, required: true, options: { min: 100, max: 900, step: 100 } }
+          - { name: interface, label: Interface text, type: number, required: true, options: { min: 100, max: 900, step: 100 } }
+          - { name: interfaceStrong, label: "Interface text, strong (logo, panel titles)", type: number, required: true, options: { min: 100, max: 900, step: 100 } }
+      - name: lineHeights
+        label: Line heights
+        type: object
+        fields:
+          - { name: stageHeadings, label: "03, 04 and 05 headings", type: number, required: true, options: { min: 0.8, max: 1.4 } }
+          - { name: projectTitles, label: Project titles, type: number, required: true, options: { min: 0.8, max: 1.4 } }
+          - { name: paragraph, label: 02 paragraph, type: number, required: true, options: { min: 0.9, max: 1.6 } }
+          - { name: secondLine, label: 01 second line, type: number, required: true, options: { min: 0.9, max: 1.6 } }
+          - { name: metricNumbers, label: Metric numbers, type: number, required: true, options: { min: 0.8, max: 1.4 } }
+          - { name: bodyText, label: Body text, type: number, required: true, options: { min: 1.2, max: 2 } }
+
+  - name: projects
+    label: Projects (reel and case studies)
+    type: file
+    path: site/content/projects.json
+    fields:
+      - name: lenses
+        label: Lenses (filters on the case-study page)
+        description: The four lens ids are fixed; you can rename how each one is shown.
+        type: object
+        list: { min: 4, max: 4 }
+        fields:
+          - { name: id, label: Id, type: string, readonly: true }
+          - { name: label, label: Shown as, type: string, required: true }
+
+      - name: projects
+        label: Projects
+        description: "Shown in this order in the prototype's reel and on the case-study page. Each project gets 1.2 screens of the reel."
+        type: object
+        list: { min: 1 }
+        fields:
+          - { name: title, label: Title, type: string, required: true }
+          - { name: slug, label: Page name, type: string, required: true, description: "Lowercase words joined by hyphens, e.g. churn-watch. Becomes the case-study page address; every project needs a different one." }
+          - { name: placeholder, label: Still a placeholder, type: boolean, description: "On shows a 'placeholder' badge and banner. Turn it off once the project is real." }
+          - { name: oneLiner, label: One-line summary, type: text, required: true, description: Shown in the reel and on the case-study card. }
+          - name: lenses
+            label: Lenses
+            type: select
+            options:
+              multiple: true
+              values:
+                - { value: architecture, label: Architecture }
+                - { value: web-growth, label: Web & growth }
+                - { value: evaluation, label: Evaluation }
+                - { value: analytics, label: Analytics }
+          - { name: role, label: Your role, type: string }
+          - { name: timeline, label: Timeline, type: string, description: "e.g. 2025 · 4 months" }
+          - { name: stack, label: Tools used, type: string, list: true }
+          - name: metrics
+            label: Metrics
+            description: The first three also show in the reel; the first one also shows on the case-study card.
+            type: object
+            list: true
+            fields:
+              - { name: value, label: Value, type: string, description: "e.g. 32% or 1.8× or 120k" }
+              - { name: label, label: Label, type: string }
+              - { name: note, label: Note, type: string, description: "e.g. Baseline → result" }
+          - { name: problem, label: Problem, type: text }
+          - { name: approach, label: Approach, type: text }
+          - name: system
+            label: System diagram
+            type: object
+            fields:
+              - { name: caption, label: Caption, type: text }
+              - name: nodes
+                label: Steps
+                description: 3 to 6 steps, left to right.
+                type: object
+                list: { min: 3, max: 6 }
+                fields:
+                  - { name: label, label: Step, type: string }
+                  - { name: detail, label: Detail, type: string }
+          - { name: outcome, label: Outcome, type: text }
+          - { name: decision, label: What changed because of it, type: text }
+          - { name: ethics, label: Ethics and guardrails, type: text, description: Leave empty to hide this section. }
+          - name: links
+            label: Links
+            type: object
+            list: true
+            fields:
+              - { name: label, label: Text, type: string }
+              - { name: href, label: Address, type: string }
+          - name: map
+            label: Position on the case-study map
+            type: object
+            fields:
+              - { name: x, label: Across (0-100), type: number, options: { min: 0, max: 100 } }
+              - { name: y, label: Down (0-100), type: number, options: { min: 0, max: 100 } }
