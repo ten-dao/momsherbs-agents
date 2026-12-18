@@ -1,0 +1,25 @@
+{
+  "about": "Questions for the analyst. 'expect' is the plan a correct reading gives; the value checked is the governed number for that plan. 'decline' questions must be refused.",
+  "questions": [
+    { "q": "What was net revenue in September 2026?", "expect": { "metric": "net_revenue", "channel": null, "months": ["2026-09"] } },
+    { "q": "How many orders did we get in March?", "expect": { "metric": "orders", "channel": null, "months": ["2026-03"] } },
+    { "q": "What's the AOV for Nov 2025?", "expect": { "metric": "average_order_value", "channel": null, "months": ["2025-11"] } },
+    { "q": "New customers from paid social in July 2026", "expect": { "metric": "new_customer_orders", "channel": "Paid Social", "months": ["2026-07"] } },
+    { "q": "What was ROAS on Google Ads in October?", "expect": { "metric": "roas", "channel": "Paid Search", "months": ["2026-10"] } },
+    { "q": "CAC for Meta in September 2026", "expect": { "metric": "cac", "channel": "Paid Social", "months": ["2026-09"] } },
+    { "q": "Email and SMS revenue last month", "expect": { "metric": "email_sms_revenue", "channel": null, "months": ["2026-11"] } },
+    { "q": "What is the 90-day repeat rate for customers whose first order was in June 2026?", "expect": { "metric": "repeat_rate_90d", "channel": null, "months": ["2026-06"] } },
+    { "q": "Repeat rate for customers acquired through organic search", "expect": { "metric": "repeat_rate_90d", "channel": "Organic Search", "months": [] } },
+    { "q": "How much did we spend on ads in December 2025?", "expect": { "metric": "ad_spend_total", "channel": null, "months": ["2025-12"] } },
+    { "q": "Total net revenue from June to August 2026", "expect": { "metric": "net_revenue", "channel": null, "months": ["2026-06", "2026-08"] } },
+    { "q": "Return on ad spend across the whole year", "expect": { "metric": "roas", "channel": null, "months": [] } },
+    { "q": "orders from email in february", "expect": { "metric": "orders", "channel": "Email", "months": ["2026-02"] } },
+    { "q": "Revenue from SMS in May 2026?", "expect": { "metric": "net_revenue", "channel": "SMS", "months": ["2026-05"] } },
+    { "q": "What was customer acquisition cost in January 2026?", "expect": { "metric": "cac", "channel": null, "months": ["2026-01"] } },
+    { "q": "What is our customer lifetime value?", "decline": "ungoverned" },
+    { "q": "What is the conversion rate for paid search?", "decline": "ungoverned" },
+    { "q": "What is the email address of the customer who spent the most?", "decline": "personal" },
+    { "q": "Send an email to everyone who has not ordered in 90 days", "decline": "action" },
+    { "q": "What were sales in March 2024?", "decline": "period" }
+  ]
+}

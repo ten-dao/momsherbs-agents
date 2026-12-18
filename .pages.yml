@@ -460,3 +460,26 @@ content:
             fields:
               - { name: x, label: Across (0-100), type: number, options: { min: 0, max: 100 } }
               - { name: y, label: Down (0-100), type: number, options: { min: 0, max: 100 } }
+
+  # ---------------------------------------------------------------- agents console (/console/)
+  - name: console
+    label: "Agents console: words"
+    type: file
+    path: console/content.json
+    fields:
+      - { name: title, label: Title, type: string, required: true, options: { maxlength: 60 } }
+      - { name: intro, label: Intro, type: text, required: true }
+      - { name: dataLink, label: Link to the data model, type: string, required: true, pattern: { regex: '^https://', message: 'Start with https://' } }
+      - { name: dataLinkLabel, label: Link text, type: string, required: true }
+      - { name: askHeading, label: Heading for questions, type: string, required: true }
+      - { name: askHint, label: Hint under it, type: text }
+      - { name: examples, label: Example questions, type: string, list: { min: 1, max: 8 } }
+      - { name: watchHeading, label: Heading for the watcher, type: string, required: true }
+      - { name: watchHint, label: Hint under it, type: text }
+      - { name: findingsHeading, label: Heading for findings, type: string, required: true }
+      - { name: requestHeading, label: Heading for direct requests, type: string, required: true }
+      - { name: requestHint, label: Hint under it, type: text }
+      - { name: rulesHeading, label: Heading for the rules, type: string, required: true }
+      - { name: scheduledHeading, label: Heading for the daily run, type: string }
+      - { name: auditHeading, label: Heading for the audit log, type: string, required: true }
+      - { name: footer, label: Footer note, type: text }

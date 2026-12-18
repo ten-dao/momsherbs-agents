@@ -17,3 +17,6 @@ test-results/
 .push-branch-ready
 .push-branch-last
 .push-branch-failed
+
+# agent test output
+build/

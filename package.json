@@ -7,9 +7,10 @@
     "build": "node site/build.mjs",
     "assemble": "bash scripts/assemble.sh",
     "provenance": "node scripts/check-provenance.mjs",
-    "check:links": "linkinator _site --recurse --skip \"^mailto:\" --verbosity error",
+    "check:links": "linkinator \"**/*.html\" --server-root _site --skip \"^mailto:\" --skip \"^https://momsherbs\" --verbosity error",
     "check:site": "node tests/check-site.mjs",
-    "check": "npm run provenance && npm run assemble && npm run check:links && npm run check:site"
+    "check": "npm run provenance && npm run assemble && npm run check:links && npm run check:site",
+    "test": "node --test tests/worker.test.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

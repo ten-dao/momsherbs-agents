@@ -36,6 +36,8 @@ jobs:
       - run: npm ci
       - name: Provenance check (banned terms in files and commit messages)
         run: npm run provenance
+      - name: Agent tests (rules, approvals, audit log, sandboxes, limits, planted drop, 20-question eval)
+        run: npm test
       - name: Build the pages from the content files and assemble the public site
         run: scripts/assemble.sh
       - name: Broken links
@@ -115,6 +117,13 @@ jobs:
         with:
           name: site
           path: _site/
+      - name: Apply database migrations (D1)
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: ${{ env.WRANGLER_VERSION }}
+          command: d1 migrations apply momsherbs-agents --remote
       - name: Deploy to Cloudflare
         id: deploy
         uses: cloudflare/wrangler-action@v4

@@ -11,5 +11,13 @@ grep -q 'href="fonts/fonts.css"' _site/index.html
 cp -r fonts _site/fonts
 cp site/case-studies.html _site/site/
 cp -r site/projects site/assets _site/site/
+# The agents console (/console/) and its security headers.
+node console/build.mjs
+cat > _site/_headers <<'HEADERS'
+/console/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'
+  Referrer-Policy: same-origin
+  X-Content-Type-Options: nosniff
+HEADERS
 find _site -name .DS_Store -delete
 find _site -type f | sort

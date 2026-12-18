@@ -38,7 +38,10 @@ const TERMS = [
 const SKIP = [/^fonts\/licenses\//, /(^|\/)package-lock\.json$/, /(^|\/)LICEN[CS]E(\.\w+)?$/i];
 
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
-const find = (text) => TERMS.filter((t) => text.toLowerCase().includes(t));
+// A term matches only as a whole word (letters on neither side), so a name is still caught in a web address
+// but not inside a longer ordinary word.
+const PATTERNS = TERMS.map((t) => [t, new RegExp('(^|[^a-z])' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '($|[^a-z])')]);
+const find = (text) => { const low = text.toLowerCase(); return PATTERNS.filter(([, re]) => re.test(low)).map(([t]) => t); };
 const problems = [];
 
 for (const file of git('ls-files', '-z').split('\0').filter(Boolean)) {

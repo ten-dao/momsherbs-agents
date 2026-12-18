@@ -1,12 +1,25 @@
-// Cloudflare Worker serving the static site (static assets only, no Worker script).
-// The deploy workflow assembles the public files into ./_site first.
+// Cloudflare Worker: the agents API (worker/index.js) plus the static site and console (./_site).
+// The deploy workflow assembles ./_site and applies the D1 migrations first.
 {
   "$schema": "https://unpkg.com/wrangler@4/config-schema.json",
   "name": "momsherbs-agents",
+  "main": "worker/index.js",
   "compatibility_date": "2026-12-16",
   "assets": {
     "directory": "./_site",
+    "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
+    "run_worker_first": ["/api/*"]
   },
-  "preview_urls": true, // per-PR Preview URLs on workers.dev
+  "d1_databases": [
+    { "binding": "DB", "database_name": "momsherbs-agents", "database_id": "b1710949-b035-4eed-a075-269e6a17fd61", "migrations_dir": "migrations" }
+  ],
+  "ai": { "binding": "AI" },
+  // The governed metrics come from the data model's Worker through a service binding (no public round trip).
+  "services": [{ "binding": "DEMO", "service": "momsherbs" }],
+  "vars": { "DEMO_URL": "https://momsherbs.tnt-dev-env.workers.dev" },
+  // The watcher's daily run, 14:17 UTC.
+  "triggers": { "crons": ["17 14 * * *"] },
+  "observability": { "enabled": true },
+  "preview_urls": true
 }

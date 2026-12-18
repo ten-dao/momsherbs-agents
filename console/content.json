@@ -1,0 +1,18 @@
+{
+  "title": "MomsHerbs agents",
+  "intro": "Three agents work over the governed MomsHerbs metrics: a watcher that flags drops and data problems, an analyst that answers only from the eight defined metrics, and an operator that proposes actions. The rules decide which actions run alone and which wait for you. This browser gets its own sandbox; nothing here contacts anyone or changes real data.",
+  "dataLink": "https://momsherbs.tnt-dev-env.workers.dev/demo/",
+  "dataLinkLabel": "The data model and metric definitions",
+  "askHeading": "Ask the analyst",
+  "askHint": "Ask about net revenue, orders, average order value, new-customer orders, 90-day repeat rate, CAC, ROAS, email and SMS revenue, or ad spend, by month and channel.",
+  "examples": ["What was net revenue in September 2026?", "CAC for Meta in September 2026", "Total net revenue from June to August 2026", "What is our customer lifetime value?"],
+  "watchHeading": "Run the watcher",
+  "watchHint": "The watcher compares the 7 days to the chosen date with the 7 days before. Try 10 Sep 2026, when Meta costs rose.",
+  "findingsHeading": "Findings and proposals",
+  "requestHeading": "Ask the operator for an action",
+  "requestHint": "Every request goes through the same rules as the agents' own proposals.",
+  "rulesHeading": "The rules",
+  "scheduledHeading": "Daily scheduled run",
+  "auditHeading": "Audit log",
+  "footer": "Invented brand and generated data. Answers come from the governed metrics only; when a question cannot be matched, a model may pick the metric, month and channel, never the number."
+}
